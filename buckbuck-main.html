@@ -27,14 +27,18 @@ html,body{
   background:url("./buckbuck.png") top center/contain no-repeat;
 }
 
-/* NAME BOXES */
+
+/* =========================
+   NAME BOXES
+========================= */
+
 .slot{
   position:absolute;
 
   left:17.5%;
   width:65%;
 
-  height:3.45%;
+  height:3.2%;
 
   display:flex;
   align-items:center;
@@ -45,28 +49,34 @@ html,body{
   overflow:hidden;
 }
 
-/* 17 ROW POSITIONS */
 
-.slot:nth-child(1)  {top:22.8%;}
-.slot:nth-child(2)  {top:27.0%;}
-.slot:nth-child(3)  {top:31.2%;}
-.slot:nth-child(4)  {top:35.4%;}
-.slot:nth-child(5)  {top:39.6%;}
-.slot:nth-child(6)  {top:43.8%;}
-.slot:nth-child(7)  {top:48.0%;}
-.slot:nth-child(8)  {top:52.2%;}
-.slot:nth-child(9)  {top:56.4%;}
-.slot:nth-child(10) {top:60.6%;}
-.slot:nth-child(11) {top:64.8%;}
-.slot:nth-child(12) {top:69.0%;}
-.slot:nth-child(13) {top:73.2%;}
-.slot:nth-child(14) {top:77.4%;}
-.slot:nth-child(15) {top:81.6%;}
-.slot:nth-child(16) {top:85.8%;}
-.slot:nth-child(17) {top:90.0%;}
+/* =========================
+   17 ROW POSITIONS
+   CENTERED ON RED BARS
+========================= */
+
+.slot:nth-child(1)  {top:25.1%;}
+.slot:nth-child(2)  {top:29.0%;}
+.slot:nth-child(3)  {top:32.9%;}
+.slot:nth-child(4)  {top:36.8%;}
+.slot:nth-child(5)  {top:40.7%;}
+.slot:nth-child(6)  {top:44.6%;}
+.slot:nth-child(7)  {top:48.5%;}
+.slot:nth-child(8)  {top:52.4%;}
+.slot:nth-child(9)  {top:56.3%;}
+.slot:nth-child(10) {top:60.2%;}
+.slot:nth-child(11) {top:64.1%;}
+.slot:nth-child(12) {top:68.0%;}
+.slot:nth-child(13) {top:71.9%;}
+.slot:nth-child(14) {top:75.8%;}
+.slot:nth-child(15) {top:79.7%;}
+.slot:nth-child(16) {top:83.6%;}
+.slot:nth-child(17) {top:87.5%;}
 
 
-/* NAME TEXT */
+/* =========================
+   NAME TEXT
+========================= */
 
 .text{
   position:relative;
@@ -81,9 +91,9 @@ html,body{
 
   font-family:"Arial Black",Impact,Arial,sans-serif;
 
-  font-weight:1000;
+  font-weight:900;
 
-  line-height:.95;
+  line-height:1;
 
   letter-spacing:.01em;
 
@@ -102,7 +112,9 @@ html,body{
 }
 
 
-/* TAKEN / CROSS OUT */
+/* =========================
+   TAKEN / CROSS OUT
+========================= */
 
 .slot.taken .text{
   opacity:.48;
@@ -136,9 +148,11 @@ html,body{
 </style>
 </head>
 
+
 <body>
 
 <div id="overlay"></div>
+
 
 <script type="module">
 
@@ -159,84 +173,95 @@ import {
 from "./config.js";
 
 
-const app=initializeApp(firebaseConfig);
+/* =========================
+   FIREBASE
+========================= */
 
-const db=getDatabase(app);
+const app =
+initializeApp(firebaseConfig);
+
+const db =
+getDatabase(app);
 
 
 /*
-REGULAR BUCKS BREAKS DATABASE
+BUCK BUCK DATABASE
 */
 
-const entriesRef=ref(
+const entriesRef =
+ref(
   db,
   `boards/${ROOM_ID}/buckbuckMain/entries`
 );
 
 
-const overlay=
+const overlay =
 document.getElementById("overlay");
 
 
+/* =========================
+   AUTO FIT TEXT
+========================= */
+
 function fitText(slot){
 
-  const text=
+  const text =
   slot.querySelector(".text");
 
-  if(!text)return;
+  if(!text) return;
 
 
-  const maxWidth=
-  slot.clientWidth*.92;
+  const maxWidth =
+  slot.clientWidth * .92;
 
-  const maxHeight=
-  slot.clientHeight*.82;
+  const maxHeight =
+  slot.clientHeight * .82;
 
 
-  let size=
+  let size =
   Math.max(
-    14,
+    12,
     Math.min(
       60,
-      slot.clientHeight*.95
+      slot.clientHeight * .95
     )
   );
 
 
-  text.style.fontSize=
-  size+"px";
+  text.style.fontSize =
+  size + "px";
 
-  text.style.transform=
+  text.style.transform =
   "scaleX(1)";
 
 
   while(
     (
-      text.scrollWidth>maxWidth ||
-      text.scrollHeight>maxHeight
+      text.scrollWidth > maxWidth ||
+      text.scrollHeight > maxHeight
     )
     &&
-    size>12
+    size > 11
   ){
 
-    size-=.5;
+    size -= .5;
 
-    text.style.fontSize=
-    size+"px";
+    text.style.fontSize =
+    size + "px";
 
   }
 
 
   if(
-    text.scrollWidth>
+    text.scrollWidth >
     maxWidth
   ){
 
-    text.style.transform=
+    text.style.transform =
     `scaleX(${
       Math.max(
         .72,
-        maxWidth/
+        maxWidth /
         text.scrollWidth
       )
     })`;
@@ -246,42 +271,72 @@ function fitText(slot){
 }
 
 
+/* =========================
+   RENDER ALL 17 SPOTS
+========================= */
 
 function render(entries){
 
-  overlay.innerHTML="";
+  overlay.innerHTML = "";
 
 
-  entries
+  /*
+  Convert Firebase object
+  into a normal array
+  */
 
-  .filter(
-    e=>
-    e &&
-    e.name &&
-    String(e.name).trim()
-  )
+  const list =
+  Array.isArray(entries)
+  ? entries
+  : Object.values(entries || {});
 
-  .slice(0,17)
 
-  .forEach(e=>{
+  /*
+  Always make exactly
+  17 physical slots.
 
-    const slot=
+  This keeps each name
+  attached to the correct
+  red line.
+  */
+
+  for(
+    let i = 0;
+    i < 17;
+    i++
+  ){
+
+    const entry =
+    list[i] || {
+      name:"",
+      taken:false
+    };
+
+
+    const slot =
     document.createElement("div");
 
-    slot.className=
-    "slot"+
-    (e.taken
-      ?" taken"
-      :"");
+
+    slot.className =
+    "slot" +
+    (
+      entry.taken
+      ? " taken"
+      : ""
+    );
 
 
-    const text=
+    const text =
     document.createElement("span");
 
-    text.className="text";
+    text.className =
+    "text";
 
-    text.textContent=
-    String(e.name);
+
+    text.textContent =
+    entry.name
+    ? String(entry.name).trim()
+    : "";
 
 
     slot.appendChild(text);
@@ -290,39 +345,44 @@ function render(entries){
 
 
     requestAnimationFrame(
-      ()=>fitText(slot)
+      () => fitText(slot)
     );
 
-  });
+  }
 
 }
 
 
+/* =========================
+   LIVE FIREBASE UPDATE
+========================= */
 
 onValue(
   entriesRef,
-  s=>{
+  snapshot => {
 
-    const d=
-    s.val()||[];
+    const data =
+    snapshot.val() || [];
 
-    render(
-      Array.isArray(d)
-      ?d
-      :Object.values(d)
-    );
+    render(data);
 
   }
 );
 
 
+/* =========================
+   REFIT ON RESIZE
+========================= */
 
 window.addEventListener(
   "resize",
-  ()=>
-  document
-  .querySelectorAll(".slot")
-  .forEach(fitText)
+  () => {
+
+    document
+    .querySelectorAll(".slot")
+    .forEach(fitText);
+
+  }
 );
 
 </script>
