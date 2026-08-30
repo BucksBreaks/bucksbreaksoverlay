@@ -4,48 +4,328 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buck Buck Main Overlay</title>
+
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:transparent!important;font-family:Arial,Helvetica,sans-serif}
-#overlay{position:relative;width:100vw;height:100vh;background:url("./buckbuck.png") top center/contain no-repeat}
-.slot{position:absolute;left:14.8%;width:70.4%;height:4.55%;display:flex;align-items:center;justify-content:center;padding:0 6%;overflow:hidden}
-.slot:nth-child(1){top:26.15%}.slot:nth-child(2){top:32.08%}.slot:nth-child(3){top:38.02%}.slot:nth-child(4){top:43.96%}.slot:nth-child(5){top:49.90%}.slot:nth-child(6){top:55.84%}.slot:nth-child(7){top:61.78%}.slot:nth-child(8){top:67.72%}.slot:nth-child(9){top:73.66%}.slot:nth-child(10){top:79.60%}.slot:nth-child(11){top:85.54%}
-.text{position:relative;display:inline-block;max-width:100%;white-space:nowrap;color:#fff;font-family:"Arial Black",Impact,Arial,sans-serif;font-weight:1000;line-height:.95;letter-spacing:.01em;text-align:center;text-transform:uppercase;-webkit-text-stroke:.7px #111;text-shadow:0 2px 2px rgba(0,0,0,.95),0 0 5px rgba(0,0,0,.95),0 0 8px rgba(255,20,28,.45);transform-origin:center center}
-.slot.taken .text{opacity:.48}
-.slot.taken .text::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:4px;transform:translateY(-50%);border-radius:999px;background:#ff2028;box-shadow:0 0 2px rgba(0,0,0,.9),0 0 6px rgba(255,32,40,.95);pointer-events:none}
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:transparent!important;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+#overlay{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  background:url("./buckbuck.png") top center/contain no-repeat;
+}
+
+/* NAME BOXES */
+.slot{
+  position:absolute;
+
+  left:17.5%;
+  width:65%;
+
+  height:3.45%;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  padding:0 4%;
+
+  overflow:hidden;
+}
+
+/* 17 ROW POSITIONS */
+
+.slot:nth-child(1)  {top:22.8%;}
+.slot:nth-child(2)  {top:27.0%;}
+.slot:nth-child(3)  {top:31.2%;}
+.slot:nth-child(4)  {top:35.4%;}
+.slot:nth-child(5)  {top:39.6%;}
+.slot:nth-child(6)  {top:43.8%;}
+.slot:nth-child(7)  {top:48.0%;}
+.slot:nth-child(8)  {top:52.2%;}
+.slot:nth-child(9)  {top:56.4%;}
+.slot:nth-child(10) {top:60.6%;}
+.slot:nth-child(11) {top:64.8%;}
+.slot:nth-child(12) {top:69.0%;}
+.slot:nth-child(13) {top:73.2%;}
+.slot:nth-child(14) {top:77.4%;}
+.slot:nth-child(15) {top:81.6%;}
+.slot:nth-child(16) {top:85.8%;}
+.slot:nth-child(17) {top:90.0%;}
+
+
+/* NAME TEXT */
+
+.text{
+  position:relative;
+
+  display:inline-block;
+
+  max-width:100%;
+
+  white-space:nowrap;
+
+  color:#fff;
+
+  font-family:"Arial Black",Impact,Arial,sans-serif;
+
+  font-weight:1000;
+
+  line-height:.95;
+
+  letter-spacing:.01em;
+
+  text-align:center;
+
+  text-transform:uppercase;
+
+  -webkit-text-stroke:.7px #111;
+
+  text-shadow:
+    0 2px 2px rgba(0,0,0,.95),
+    0 0 5px rgba(0,0,0,.95),
+    0 0 8px rgba(255,20,28,.45);
+
+  transform-origin:center center;
+}
+
+
+/* TAKEN / CROSS OUT */
+
+.slot.taken .text{
+  opacity:.48;
+}
+
+.slot.taken .text::after{
+  content:"";
+
+  position:absolute;
+
+  left:-4px;
+  right:-4px;
+
+  top:50%;
+
+  height:4px;
+
+  transform:translateY(-50%);
+
+  border-radius:999px;
+
+  background:#ff2028;
+
+  box-shadow:
+    0 0 2px rgba(0,0,0,.9),
+    0 0 6px rgba(255,32,40,.95);
+
+  pointer-events:none;
+}
+
 </style>
 </head>
+
 <body>
+
 <div id="overlay"></div>
+
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
-import { firebaseConfig, ROOM_ID } from "./config.js";
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  onValue
+}
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+import {
+  firebaseConfig,
+  ROOM_ID
+}
+from "./config.js";
+
 
 const app=initializeApp(firebaseConfig);
+
 const db=getDatabase(app);
-const entriesRef=ref(db,`boards/${ROOM_ID}/buckbuckMain/entries`);
-const overlay=document.getElementById("overlay");
+
+
+/*
+REGULAR BUCKS BREAKS DATABASE
+*/
+
+const entriesRef=ref(
+  db,
+  `boards/${ROOM_ID}/buckbuckMain/entries`
+);
+
+
+const overlay=
+document.getElementById("overlay");
+
 
 function fitText(slot){
-  const text=slot.querySelector(".text");
+
+  const text=
+  slot.querySelector(".text");
+
   if(!text)return;
-  const maxWidth=slot.clientWidth*.90,maxHeight=slot.clientHeight*.84;
-  let size=Math.max(16,Math.min(68,slot.clientHeight*.98));
-  text.style.fontSize=size+"px";text.style.transform="scaleX(1)";
-  while((text.scrollWidth>maxWidth||text.scrollHeight>maxHeight)&&size>13){size-=.5;text.style.fontSize=size+"px";}
-  if(text.scrollWidth>maxWidth){text.style.transform=`scaleX(${Math.max(.74,maxWidth/text.scrollWidth)})`;}
+
+
+  const maxWidth=
+  slot.clientWidth*.92;
+
+  const maxHeight=
+  slot.clientHeight*.82;
+
+
+  let size=
+  Math.max(
+    14,
+    Math.min(
+      60,
+      slot.clientHeight*.95
+    )
+  );
+
+
+  text.style.fontSize=
+  size+"px";
+
+  text.style.transform=
+  "scaleX(1)";
+
+
+  while(
+    (
+      text.scrollWidth>maxWidth ||
+      text.scrollHeight>maxHeight
+    )
+    &&
+    size>12
+  ){
+
+    size-=.5;
+
+    text.style.fontSize=
+    size+"px";
+
+  }
+
+
+  if(
+    text.scrollWidth>
+    maxWidth
+  ){
+
+    text.style.transform=
+    `scaleX(${
+      Math.max(
+        .72,
+        maxWidth/
+        text.scrollWidth
+      )
+    })`;
+
+  }
+
 }
+
+
+
 function render(entries){
+
   overlay.innerHTML="";
-  entries.filter(e=>e&&e.name&&String(e.name).trim()).slice(0,11).forEach(e=>{
-    const slot=document.createElement("div");slot.className="slot"+(e.taken?" taken":"");
-    const text=document.createElement("span");text.className="text";text.textContent=String(e.name);
-    slot.appendChild(text);overlay.appendChild(slot);requestAnimationFrame(()=>fitText(slot));
+
+
+  entries
+
+  .filter(
+    e=>
+    e &&
+    e.name &&
+    String(e.name).trim()
+  )
+
+  .slice(0,17)
+
+  .forEach(e=>{
+
+    const slot=
+    document.createElement("div");
+
+    slot.className=
+    "slot"+
+    (e.taken
+      ?" taken"
+      :"");
+
+
+    const text=
+    document.createElement("span");
+
+    text.className="text";
+
+    text.textContent=
+    String(e.name);
+
+
+    slot.appendChild(text);
+
+    overlay.appendChild(slot);
+
+
+    requestAnimationFrame(
+      ()=>fitText(slot)
+    );
+
   });
+
 }
-onValue(entriesRef,s=>{const d=s.val()||[];render(Array.isArray(d)?d:Object.values(d));});
-window.addEventListener("resize",()=>document.querySelectorAll(".slot").forEach(fitText));
+
+
+
+onValue(
+  entriesRef,
+  s=>{
+
+    const d=
+    s.val()||[];
+
+    render(
+      Array.isArray(d)
+      ?d
+      :Object.values(d)
+    );
+
+  }
+);
+
+
+
+window.addEventListener(
+  "resize",
+  ()=>
+  document
+  .querySelectorAll(".slot")
+  .forEach(fitText)
+);
+
 </script>
+
 </body>
 </html>
