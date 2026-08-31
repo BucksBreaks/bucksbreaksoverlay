@@ -19,31 +19,45 @@ body{
   width:100%;
   height:100%;
   overflow:hidden;
-
   background:transparent !important;
-
-  font-family:
-  Arial,
-  Helvetica,
-  sans-serif;
+  font-family:Arial,Helvetica,sans-serif;
 }
 
-
 /* ========================================
-   MAIN GRAPHIC
+   OUTER OVERLAY AREA
 ======================================== */
 
 #overlay{
   position:relative;
-
   width:100vw;
   height:100vh;
+  background:transparent;
+}
+
+/* ========================================
+   ACTUAL BUCK BUCK BOARD
+
+   This matches the dimensions of the
+   current buckbuck.png: 941 x 1672.
+======================================== */
+
+#board{
+  position:absolute;
+
+  top:0;
+  left:50%;
+
+  height:100vh;
+
+  aspect-ratio:941 / 1672;
+
+  transform:translateX(-50%);
 
   background:
-  url("./buckbuck.png")
-  top center /
-  contain
-  no-repeat;
+    url("./buckbuck.png")
+    center center /
+    100% 100%
+    no-repeat;
 }
 
 
@@ -54,20 +68,10 @@ body{
 .slot{
   position:absolute;
 
-  /*
-  Horizontal position of names
-  inside each red line
-  */
+  left:22%;
+  width:56%;
 
-  left:22.5%;
-  width:55%;
-
-  /*
-  Keeps approximately the same
-  text/line proportions as before
-  */
-
-  height:2.9%;
+  height:2.65%;
 
   display:flex;
   align-items:center;
@@ -76,39 +80,45 @@ body{
   padding:0 2%;
 
   overflow:visible;
+
+  /*
+  The TOP values below now represent
+  the CENTER of each red bar.
+  */
+  transform:translateY(-50%);
 }
 
 
 /* ========================================
-   20 ROW POSITIONS
+   20 ROW CENTERS
 
-   These correspond to the
-   20 red lines in the new graphic.
+   These are calibrated to the
+   actual red bars in the new graphic.
 ======================================== */
 
-.slot:nth-child(1)  {top:18.35%;}
-.slot:nth-child(2)  {top:21.90%;}
-.slot:nth-child(3)  {top:25.45%;}
-.slot:nth-child(4)  {top:29.00%;}
-.slot:nth-child(5)  {top:32.55%;}
+.slot:nth-child(1)  {top:19.77%;}
+.slot:nth-child(2)  {top:23.36%;}
+.slot:nth-child(3)  {top:26.91%;}
+.slot:nth-child(4)  {top:30.47%;}
+.slot:nth-child(5)  {top:34.03%;}
 
-.slot:nth-child(6)  {top:36.10%;}
-.slot:nth-child(7)  {top:39.65%;}
-.slot:nth-child(8)  {top:43.20%;}
-.slot:nth-child(9)  {top:46.75%;}
-.slot:nth-child(10) {top:50.30%;}
+.slot:nth-child(6)  {top:37.62%;}
+.slot:nth-child(7)  {top:41.21%;}
+.slot:nth-child(8)  {top:44.77%;}
+.slot:nth-child(9)  {top:48.33%;}
+.slot:nth-child(10) {top:51.88%;}
 
-.slot:nth-child(11) {top:53.85%;}
-.slot:nth-child(12) {top:57.40%;}
-.slot:nth-child(13) {top:60.95%;}
-.slot:nth-child(14) {top:64.50%;}
-.slot:nth-child(15) {top:68.05%;}
+.slot:nth-child(11) {top:55.44%;}
+.slot:nth-child(12) {top:59.03%;}
+.slot:nth-child(13) {top:62.62%;}
+.slot:nth-child(14) {top:66.21%;}
+.slot:nth-child(15) {top:69.80%;}
 
-.slot:nth-child(16) {top:71.60%;}
-.slot:nth-child(17) {top:75.15%;}
-.slot:nth-child(18) {top:78.70%;}
-.slot:nth-child(19) {top:82.25%;}
-.slot:nth-child(20) {top:85.80%;}
+.slot:nth-child(16) {top:73.36%;}
+.slot:nth-child(17) {top:76.88%;}
+.slot:nth-child(18) {top:80.44%;}
+.slot:nth-child(19) {top:84.00%;}
+.slot:nth-child(20) {top:87.53%;}
 
 
 /* ========================================
@@ -127,10 +137,10 @@ body{
   color:#fff;
 
   font-family:
-  "Arial Black",
-  Impact,
-  Arial,
-  sans-serif;
+    "Arial Black",
+    Impact,
+    Arial,
+    sans-serif;
 
   font-weight:900;
 
@@ -142,16 +152,14 @@ body{
 
   text-transform:uppercase;
 
-  -webkit-text-stroke:
-  .7px #111;
+  -webkit-text-stroke:.7px #111;
 
   text-shadow:
     0 2px 2px rgba(0,0,0,.95),
     0 0 5px rgba(0,0,0,.95),
     0 0 8px rgba(255,20,28,.45);
 
-  transform-origin:
-  center center;
+  transform-origin:center center;
 }
 
 
@@ -163,9 +171,7 @@ body{
   opacity:.48;
 }
 
-
 .slot.taken .text::after{
-
   content:"";
 
   position:absolute;
@@ -177,8 +183,7 @@ body{
 
   height:4px;
 
-  transform:
-  translateY(-50%);
+  transform:translateY(-50%);
 
   border-radius:999px;
 
@@ -197,15 +202,12 @@ body{
 
 <body>
 
-<div id="overlay"></div>
+<div id="overlay">
+  <div id="board"></div>
+</div>
 
 
 <script type="module">
-
-
-/* ========================================
-   FIREBASE IMPORTS
-======================================== */
 
 import {
   initializeApp
@@ -230,25 +232,15 @@ import {
 from "./config.js";
 
 
-
 /* ========================================
-   FIREBASE SETUP
+   FIREBASE
 ======================================== */
 
 const app =
-initializeApp(
-  firebaseConfig
-);
-
+initializeApp(firebaseConfig);
 
 const db =
 getDatabase(app);
-
-
-
-/* ========================================
-   BUCK BUCK DATABASE
-======================================== */
 
 const entriesRef =
 ref(
@@ -256,13 +248,8 @@ ref(
   `boards/${ROOM_ID}/buckbuckMain/entries`
 );
 
-
-
-const overlay =
-document.getElementById(
-  "overlay"
-);
-
+const board =
+document.getElementById("board");
 
 
 /* ========================================
@@ -272,10 +259,7 @@ document.getElementById(
 function fitText(slot){
 
   const text =
-  slot.querySelector(
-    ".text"
-  );
-
+  slot.querySelector(".text");
 
   if(!text){
     return;
@@ -285,63 +269,37 @@ function fitText(slot){
   const maxWidth =
   slot.clientWidth * .94;
 
-
   const maxHeight =
-  slot.clientHeight * .84;
+  slot.clientHeight * .82;
 
-
-
-  /*
-  Start with the largest
-  appropriate text size.
-  */
 
   let size =
   Math.max(
-    12,
-
+    11,
     Math.min(
       60,
-      slot.clientHeight * .92
+      slot.clientHeight * .88
     )
   );
-
 
 
   text.style.fontSize =
   size + "px";
 
-
   text.style.transform =
   "scaleX(1)";
 
 
-
-  /*
-  Reduce font size if
-  the name is too large.
-  */
-
   while(
-
     (
-      text.scrollWidth >
-      maxWidth
-
-      ||
-
-      text.scrollHeight >
-      maxHeight
+      text.scrollWidth > maxWidth ||
+      text.scrollHeight > maxHeight
     )
-
     &&
-
-    size > 11
-
+    size > 10
   ){
 
     size -= .5;
-
 
     text.style.fontSize =
     size + "px";
@@ -349,15 +307,8 @@ function fitText(slot){
   }
 
 
-
-  /*
-  Extra protection for
-  unusually long names.
-  */
-
   if(
-    text.scrollWidth >
-    maxWidth
+    text.scrollWidth > maxWidth
   ){
 
     text.style.transform =
@@ -374,56 +325,29 @@ function fitText(slot){
 }
 
 
-
 /* ========================================
-   RENDER ALL 20 SPOTS
+   RENDER 20 SPOTS
 ======================================== */
 
 function render(entries){
 
-
   /*
-  Clear old names.
-  The background graphic
-  remains in place.
+  Remove old names only.
+  Keep the board/background.
   */
 
-  overlay.innerHTML = "";
+  board
+  .querySelectorAll(".slot")
+  .forEach(
+    slot => slot.remove()
+  );
 
-
-
-  /*
-  Firebase can return either
-  an array or an object.
-  Convert it to an array.
-  */
 
   const list =
   Array.isArray(entries)
-
   ? entries
+  : Object.values(entries || {});
 
-  : Object.values(
-      entries || {}
-    );
-
-
-
-  /*
-  ALWAYS create exactly
-  20 physical slots.
-
-  This is important.
-
-  Spot 1 always remains
-  connected to line 1.
-
-  Spot 20 always remains
-  connected to line 20.
-
-  Blank spots do NOT cause
-  other names to move.
-  */
 
   for(
     let i = 0;
@@ -431,28 +355,18 @@ function render(entries){
     i++
   ){
 
-
     const entry =
     list[i] || {
-
       name:"",
       taken:false
-
     };
 
 
-
-    /* CREATE SLOT */
-
     const slot =
-    document.createElement(
-      "div"
-    );
-
+    document.createElement("div");
 
     slot.className =
     "slot" +
-
     (
       entry.taken
       ? " taken"
@@ -460,49 +374,23 @@ function render(entries){
     );
 
 
-
-    /* CREATE NAME */
-
     const text =
-    document.createElement(
-      "span"
-    );
-
+    document.createElement("span");
 
     text.className =
     "text";
 
 
-
     text.textContent =
     entry.name
-
-    ? String(
-        entry.name
-      ).trim()
-
+    ? String(entry.name).trim()
     : "";
 
 
+    slot.appendChild(text);
 
-    /* ADD TO OVERLAY */
+    board.appendChild(slot);
 
-    slot.appendChild(
-      text
-    );
-
-
-    overlay.appendChild(
-      slot
-    );
-
-
-
-    /*
-    Wait until browser has
-    calculated the slot size,
-    then fit the text.
-    */
 
     requestAnimationFrame(
       () => fitText(slot)
@@ -513,54 +401,37 @@ function render(entries){
 }
 
 
-
 /* ========================================
-   LIVE FIREBASE UPDATES
+   FIREBASE LIVE UPDATE
 ======================================== */
 
 onValue(
-
   entriesRef,
-
   snapshot => {
 
-
     const data =
-    snapshot.val()
-    || [];
-
+    snapshot.val() || [];
 
     render(data);
 
   }
-
 );
-
 
 
 /* ========================================
-   REFIT WHEN SCREEN SIZE CHANGES
+   REFIT ON RESIZE
 ======================================== */
 
 window.addEventListener(
-
   "resize",
-
   () => {
 
-
     document
-    .querySelectorAll(
-      ".slot"
-    )
-    .forEach(
-      fitText
-    );
+    .querySelectorAll(".slot")
+    .forEach(fitText);
 
   }
-
 );
-
 
 </script>
 
