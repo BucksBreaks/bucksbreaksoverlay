@@ -115,7 +115,7 @@ button{
 <h1>BUCK BUCK — BUCKS BREAKS</h1>
 
 <div class="sub">
-17 spots. Type exactly what you want shown, including 1., 2., 3., etc.
+20 spots. Type exactly what you want shown, including 1., 2., 3., etc.
 </div>
 
 <div id="rows"></div>
@@ -149,21 +149,21 @@ import {
 from "./config.js";
 
 
-const app=initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 
-const db=getDatabase(app);
+const db = getDatabase(app);
 
-const entriesRef=
+const entriesRef =
 ref(
   db,
   `boards/${ROOM_ID}/buckbuckMain/entries`
 );
 
 
-const rows=
+const rows =
 document.getElementById("rows");
 
-const status=
+const status =
 document.getElementById("status");
 
 
@@ -172,39 +172,39 @@ function addRow(
 ){
 
   /*
-  Do not allow more than 17 rows.
+  Do not allow more than 20 rows.
   */
 
   if(
     document
     .querySelectorAll(".row")
-    .length >= 17
+    .length >= 20
   ){
 
-    status.textContent=
-    "Maximum 17 spots";
+    status.textContent =
+    "Maximum 20 spots";
 
     return;
   }
 
 
-  const row=
+  const row =
   document.createElement("div");
 
-  row.className="row";
+  row.className = "row";
 
 
-  const input=
+  const input =
   document.createElement("input");
 
-  input.className="nm";
+  input.className = "nm";
 
-  input.type="text";
+  input.type = "text";
 
-  input.value=
-  entry.name||"";
+  input.value =
+  entry.name || "";
 
-  input.placeholder=
+  input.placeholder =
   `${
     document
     .querySelectorAll(".row")
@@ -212,20 +212,20 @@ function addRow(
   }. NAME`;
 
 
-  const label=
+  const label =
   document.createElement("label");
 
-  label.className="toggle";
+  label.className = "toggle";
 
 
-  const check=
+  const check =
   document.createElement("input");
 
-  check.className="tk";
+  check.className = "tk";
 
-  check.type="checkbox";
+  check.type = "checkbox";
 
-  check.checked=
+  check.checked =
   !!entry.taken;
 
 
@@ -237,15 +237,17 @@ function addRow(
   );
 
 
-  const remove=
+  const remove =
   document.createElement("button");
 
-  remove.className="remove";
+  remove.className = "remove";
 
-  remove.textContent="×";
+  remove.textContent = "×";
 
-  remove.onclick=
-  ()=>row.remove();
+  remove.onclick = () => {
+    row.remove();
+    renumberPlaceholders();
+  };
 
 
   row.append(
@@ -259,49 +261,71 @@ function addRow(
 }
 
 
+/*
+Keep placeholders numbered correctly
+if a row is removed.
+*/
 
-let loaded=false;
+function renumberPlaceholders(){
+
+  document
+  .querySelectorAll(".row")
+  .forEach(
+    (row,index)=>{
+
+      const input =
+      row.querySelector(".nm");
+
+      input.placeholder =
+      `${index + 1}. NAME`;
+
+    }
+  );
+
+}
+
+
+
+let loaded = false;
 
 
 onValue(
   entriesRef,
   s=>{
 
-    if(loaded)return;
+    if(loaded) return;
 
 
-    const d=
-    s.val()||[];
+    const d =
+    s.val() || [];
 
 
-    const entries=
+    const entries =
     Array.isArray(d)
-    ?d
-    :Object.values(d);
+    ? d
+    : Object.values(d);
 
 
-    rows.innerHTML="";
+    rows.innerHTML = "";
 
 
     /*
-    If saved entries exist,
-    load them first.
+    Load any existing entries.
     */
 
     entries
-    .slice(0,17)
+    .slice(0,20)
     .forEach(addRow);
 
 
     /*
-    Fill the remainder so there
-    are always 17 visible lines.
+    Always show 20 rows.
     */
 
     while(
       document
       .querySelectorAll(".row")
-      .length < 17
+      .length < 20
     ){
 
       addRow();
@@ -309,11 +333,14 @@ onValue(
     }
 
 
-    status.textContent=
-    "Connected — 17 spot Bucks Breaks";
+    renumberPlaceholders();
 
 
-    loaded=true;
+    status.textContent =
+    "Connected — 20 spot Bucks Breaks";
+
+
+    loaded = true;
 
   }
 );
@@ -322,9 +349,11 @@ onValue(
 
 document
 .getElementById("addRow")
-.onclick=()=>{
+.onclick = ()=>{
 
   addRow();
+
+  renumberPlaceholders();
 
 };
 
@@ -332,16 +361,25 @@ document
 
 document
 .getElementById("save")
-.onclick=async()=>{
+.onclick = async()=>{
 
 
-  const entries=
+  /*
+  IMPORTANT:
+  We do NOT filter blank rows out.
+
+  This keeps spot 1 tied to line 1,
+  spot 2 tied to line 2,
+  etc.
+  */
+
+  const entries =
   [
     ...document
     .querySelectorAll(".row")
   ]
 
-  .slice(0,17)
+  .slice(0,20)
 
   .map(
     r=>({
@@ -358,34 +396,60 @@ document
       .checked
 
     })
-  )
-
-  .filter(
-    e=>e.name
   );
 
 
-  status.textContent=
+  /*
+  If rows were removed,
+  fill back to 20 before saving.
+  */
+
+  while(
+    entries.length < 20
+  ){
+
+    entries.push({
+      name:"",
+      taken:false
+    });
+
+  }
+
+
+  status.textContent =
   "Updating...";
 
 
-  await set(
-    entriesRef,
-    entries
-  );
+  try{
+
+    await set(
+      entriesRef,
+      entries
+    );
 
 
-  status.textContent=
-  "✓ Overlay updated";
+    status.textContent =
+    "✓ Overlay updated";
 
 
-  setTimeout(
-    ()=>{
-      status.textContent=
-      "Ready";
-    },
-    1500
-  );
+    setTimeout(
+      ()=>{
+        status.textContent =
+        "Ready";
+      },
+      1500
+    );
+
+  }
+
+  catch(error){
+
+    console.error(error);
+
+    status.textContent =
+    "Error updating overlay";
+
+  }
 
 };
 
