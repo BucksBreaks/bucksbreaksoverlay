@@ -3,78 +3,505 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Buck Buck Controller</title>
+<title>Buck Buck Rips Controller</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif}
-.wrap{max-width:760px;margin:auto;padding:24px}
-h1{margin:0 0 6px}.sub{color:#aaa;margin-bottom:18px}
-#rows{display:flex;flex-direction:column;gap:8px}
-.row{display:grid;grid-template-columns:1fr 110px 44px;gap:8px;align-items:center}
-input[type=text]{width:100%;padding:12px 14px;border-radius:9px;border:1px solid #444;background:#1c1c1c;color:#fff;font-size:18px}
-.toggle{display:flex;align-items:center;justify-content:center;gap:7px;background:#1c1c1c;border:1px solid #444;border-radius:9px;padding:11px 8px;font-weight:800}
-.remove{height:44px;border-radius:9px;border:1px solid #555;background:#241214;color:#fff;font-size:20px;cursor:pointer}
-.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-button{border:0;border-radius:9px;padding:12px 16px;color:#fff;font-weight:900;cursor:pointer;background:#333}
-.primary{background:#e31b23}.add{background:#202020;border:1px solid #555}
-#status{margin-top:12px;color:#aaa}
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#111;
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+.wrap{
+  max-width:760px;
+  margin:auto;
+  padding:24px;
+}
+
+h1{
+  margin:0 0 6px;
+}
+
+.sub{
+  color:#aaa;
+  margin-bottom:18px;
+}
+
+#rows{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:1fr 110px 44px;
+  gap:8px;
+  align-items:center;
+}
+
+input[type=text]{
+  width:100%;
+  padding:12px 14px;
+  border-radius:9px;
+  border:1px solid #444;
+  background:#1c1c1c;
+  color:#fff;
+  font-size:18px;
+}
+
+.toggle{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  background:#1c1c1c;
+  border:1px solid #444;
+  border-radius:9px;
+  padding:11px 8px;
+  font-weight:800;
+}
+
+.remove{
+  height:44px;
+  border-radius:9px;
+  border:1px solid #555;
+  background:#241214;
+  color:#fff;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+
+button{
+  border:0;
+  border-radius:9px;
+  padding:12px 16px;
+  color:#fff;
+  font-weight:900;
+  cursor:pointer;
+  background:#333;
+}
+
+.primary{
+  background:#e31b23;
+}
+
+.add{
+  background:#202020;
+  border:1px solid #555;
+}
+
+#status{
+  margin-top:12px;
+  color:#aaa;
+}
 </style>
 </head>
+
 <body>
+
 <div class="wrap">
-<h1>BUCK BUCK</h1>
-<div class="sub">Type exactly what you want shown — including “1.”, “2.”, etc. Check TAKEN to cross that line off live.</div>
+
+<h1>BUCK BUCK — RIPS</h1>
+
+<div class="sub">
+20 spots. Type exactly what you want shown, including 1., 2., 3., etc.
+Check TAKEN to cross that name off live.
+</div>
+
 <div id="rows"></div>
+
 <div class="actions">
   <button class="add" id="addRow">+ ADD LINE</button>
   <button class="primary" id="save">UPDATE OVERLAY</button>
 </div>
+
 <div id="status">Ready</div>
+
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
-import { firebaseConfig, ROOM_ID } from "./config.js";
 
-const app=initializeApp(firebaseConfig);
-const db=getDatabase(app);
-const entriesRef=ref(db,`boards/${ROOM_ID}/buckbuck/entries`);
-const rows=document.getElementById("rows");
-const status=document.getElementById("status");
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 
-function addRow(entry={name:"",taken:false}){
-  const row=document.createElement("div");
-  row.className="row";
-  row.innerHTML=`
-    <input class="nm" type="text" value="${String(entry.name||"").replaceAll('"','&quot;')}" placeholder="1. BAILEY">
-    <label class="toggle"><input class="tk" type="checkbox" ${entry.taken?"checked":""}> TAKEN</label>
-    <button class="remove" title="Remove line">×</button>`;
-  row.querySelector(".remove").onclick=()=>row.remove();
+import {
+  getDatabase,
+  ref,
+  onValue,
+  set
+}
+from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
+
+import {
+  firebaseConfig,
+  ROOM_ID
+}
+from "./config.js";
+
+
+const app =
+initializeApp(firebaseConfig);
+
+const db =
+getDatabase(app);
+
+
+/*
+IMPORTANT:
+This is the RIPS database path.
+Keep this separate from Main.
+*/
+
+const entriesRef =
+ref(
+  db,
+  `boards/${ROOM_ID}/buckbuck/entries`
+);
+
+
+const rows =
+document.getElementById("rows");
+
+const status =
+document.getElementById("status");
+
+
+/* ========================================
+   ADD ROW
+======================================== */
+
+function addRow(
+  entry={name:"",taken:false}
+){
+
+  /*
+  Never allow more than 20 rows.
+  */
+
+  if(
+    document
+    .querySelectorAll(".row")
+    .length >= 20
+  ){
+
+    status.textContent =
+    "Maximum 20 spots";
+
+    return;
+  }
+
+
+  const row =
+  document.createElement("div");
+
+  row.className =
+  "row";
+
+
+  const input =
+  document.createElement("input");
+
+  input.className =
+  "nm";
+
+  input.type =
+  "text";
+
+  input.value =
+  entry.name || "";
+
+  input.placeholder =
+  `${
+    document
+    .querySelectorAll(".row")
+    .length + 1
+  }. NAME`;
+
+
+  const label =
+  document.createElement("label");
+
+  label.className =
+  "toggle";
+
+
+  const check =
+  document.createElement("input");
+
+  check.className =
+  "tk";
+
+  check.type =
+  "checkbox";
+
+  check.checked =
+  !!entry.taken;
+
+
+  label.append(
+    check,
+    document.createTextNode(
+      " TAKEN"
+    )
+  );
+
+
+  const remove =
+  document.createElement("button");
+
+  remove.className =
+  "remove";
+
+  remove.textContent =
+  "×";
+
+  remove.title =
+  "Remove line";
+
+
+  remove.onclick =
+  ()=>{
+
+    row.remove();
+
+    renumberPlaceholders();
+
+  };
+
+
+  row.append(
+    input,
+    label,
+    remove
+  );
+
+
   rows.appendChild(row);
+
 }
 
-onValue(entriesRef,snap=>{
-  const data=snap.val()||[];
-  const entries=Array.isArray(data)?data:Object.values(data);
-  rows.innerHTML="";
-  if(entries.length){ entries.forEach(addRow); }
-  else { for(let i=0;i<6;i++) addRow(); }
-  status.textContent="Connected";
-},{onlyOnce:true});
 
-document.getElementById("addRow").onclick=()=>addRow();
+/* ========================================
+   RENUMBER PLACEHOLDERS
+======================================== */
 
-document.getElementById("save").onclick=async()=>{
-  const entries=[...document.querySelectorAll(".row")].map(r=>({
-    name:r.querySelector(".nm").value.trim(),
-    taken:r.querySelector(".tk").checked
-  })).filter(e=>e.name);
-  status.textContent="Updating...";
-  await set(entriesRef,entries);
-  status.textContent="✓ Updated";
-  setTimeout(()=>status.textContent="Ready",1500);
+function renumberPlaceholders(){
+
+  document
+  .querySelectorAll(".row")
+  .forEach(
+    (row,index)=>{
+
+      const input =
+      row.querySelector(".nm");
+
+      input.placeholder =
+      `${index + 1}. NAME`;
+
+    }
+  );
+
+}
+
+
+/* ========================================
+   LOAD EXISTING DATA
+======================================== */
+
+let loaded =
+false;
+
+
+onValue(
+  entriesRef,
+  snap=>{
+
+    if(loaded){
+      return;
+    }
+
+
+    const data =
+    snap.val() || [];
+
+
+    const entries =
+    Array.isArray(data)
+    ? data
+    : Object.values(data);
+
+
+    rows.innerHTML =
+    "";
+
+
+    /*
+    Load existing Rips names.
+    */
+
+    entries
+    .slice(0,20)
+    .forEach(addRow);
+
+
+    /*
+    Always show 20 rows.
+    */
+
+    while(
+      document
+      .querySelectorAll(".row")
+      .length < 20
+    ){
+
+      addRow();
+
+    }
+
+
+    renumberPlaceholders();
+
+
+    status.textContent =
+    "Connected — 20 spot Rips";
+
+
+    loaded =
+    true;
+
+  }
+);
+
+
+/* ========================================
+   ADD LINE BUTTON
+======================================== */
+
+document
+.getElementById("addRow")
+.onclick =
+()=>{
+
+  addRow();
+
+  renumberPlaceholders();
+
 };
+
+
+/* ========================================
+   SAVE TO FIREBASE
+======================================== */
+
+document
+.getElementById("save")
+.onclick =
+async()=>{
+
+
+  /*
+  IMPORTANT:
+  Do not filter out blank rows.
+
+  We need to preserve all 20 positions
+  so spot numbers never shift.
+  */
+
+  const entries =
+  [
+    ...document
+    .querySelectorAll(".row")
+  ]
+
+  .slice(0,20)
+
+  .map(
+    r=>({
+
+      name:
+      r
+      .querySelector(".nm")
+      .value
+      .trim(),
+
+      taken:
+      r
+      .querySelector(".tk")
+      .checked
+
+    })
+  );
+
+
+  /*
+  If a row was removed,
+  fill the remaining positions
+  back up to 20.
+  */
+
+  while(
+    entries.length < 20
+  ){
+
+    entries.push({
+      name:"",
+      taken:false
+    });
+
+  }
+
+
+  status.textContent =
+  "Updating...";
+
+
+  try{
+
+    await set(
+      entriesRef,
+      entries
+    );
+
+
+    status.textContent =
+    "✓ Overlay updated";
+
+
+    setTimeout(
+      ()=>{
+        status.textContent =
+        "Ready";
+      },
+      1500
+    );
+
+  }
+
+  catch(error){
+
+    console.error(error);
+
+    status.textContent =
+    "Error updating overlay";
+
+  }
+
+};
+
 </script>
+
 </body>
 </html>
