@@ -356,7 +356,7 @@ function playNext(){
 
   // Teams with their own scene (team-scenes.js) play it; everyone else keeps the logo fly-across.
   let themed=false;
-  try{ themed=runScene(code,fx,m,SFX); }catch(e){ console.error("[scene]",code,e); fx.innerHTML=""; themed=false; }
+  try{ themed=runScene(code,fx,m,SFX,img=>teamLogo(img,m)); }catch(e){ console.error("[scene]",code,e); fx.innerHTML=""; themed=false; }
   if(!themed){
     try{ playTeamSound(m.effect); }catch(e){}
     const hero=document.createElement("img");
@@ -387,7 +387,8 @@ const SFX={
   tone:(...a)=>{try{tone(...a)}catch(e){}},
   noise:(...a)=>{try{noise(...a)}catch(e){}},
   whoosh:(...a)=>{try{whoosh(...a)}catch(e){}},
-  splash:()=>{try{splashSound(0)}catch(e){}}
+  splash:()=>{try{splashSound(0)}catch(e){}},
+  boom:(...a)=>{try{boom(...a)}catch(e){}}
 };
 
 if(TEST.length){
