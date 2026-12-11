@@ -66,9 +66,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 <div id="stage"></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
-import { firebaseConfig, ROOM_ID } from "./config.js";
+import { flashName } from "./name-flash.js";
+
+// Preview without touching the live board: division-alerts.html?test=AFC EAST:Golfdad,NFC NORTH (add &loop=1 to repeat)
+const params=new URLSearchParams(location.search);
+const TEST=(params.get("test")||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>{const [d,...n]=s.split(":");return {div:d.toUpperCase(),name:n.join(":")||true};});
 
 const DIVISIONS={"AFC EAST": ["BUF", "MIA", "NE", "NYJ"], "AFC NORTH": ["BAL", "CIN", "CLE", "PIT"], "AFC SOUTH": ["HOU", "IND", "JAX", "TEN"], "AFC WEST": ["DEN", "KC", "LV", "LAC"], "NFC EAST": ["DAL", "NYG", "PHI", "WAS"], "NFC NORTH": ["CHI", "DET", "GB", "MIN"], "NFC SOUTH": ["ATL", "CAR", "NO", "TB"], "NFC WEST": ["ARI", "LAR", "SF", "SEA"]};
 const SLUGS={"BUF": "buf", "MIA": "mia", "NE": "ne", "NYJ": "nyj", "BAL": "bal", "CIN": "cin", "CLE": "cle", "PIT": "pit", "HOU": "hou", "IND": "ind", "JAX": "jax", "TEN": "ten", "DEN": "den", "KC": "kc", "LV": "lv", "LAC": "lac", "DAL": "dal", "NYG": "nyg", "PHI": "phi", "WAS": "was", "CHI": "chi", "DET": "det", "GB": "gb", "MIN": "min", "ATL": "atl", "CAR": "car", "NO": "no", "TB": "tb", "ARI": "ari", "LAR": "lar", "SF": "sf", "SEA": "sea"};
@@ -84,9 +86,6 @@ const COLORS={
   "NFC WEST":["#003594","#69BE28"]
 };
 
-const app=initializeApp(firebaseConfig);
-const db=getDatabase(app);
-const soldRef=ref(db,`boards/${ROOM_ID}/sold`);
 
 let initialized=false;
 let previous={};
@@ -157,8 +156,8 @@ function playDivisionSound(name){
   setTimeout(()=>tone(140,.42,"sawtooth",.12,0,70),930);
 }
 
-function enqueue(name){
-  queue.push(name);
+function enqueue(name,buyer){
+  queue.push({name,buyer});
   playNext();
 }
 
@@ -166,8 +165,9 @@ function playNext(){
   if(busy||!queue.length)return;
   busy=true;
 
-  const name=queue.shift();
+  const {name,buyer}=queue.shift();
   const teams=DIVISIONS[name];
+  if(!teams){busy=false;playNext();return;}
   const [accent,secondary]=COLORS[name];
   playDivisionSound(name);
 
@@ -195,15 +195,32 @@ function playNext(){
   const s2=document.createElement("div"); s2.className="streak s2"; fx.appendChild(s2);
 
   explode(fx);
+  // Buyer's name flashes across (the control center sends it as each of the division's teams' value).
+  const named=flashName(fx,buyer,{accent,secondary,delay:1.25,hold:1.55,top:"82%"});
   document.getElementById("stage").appendChild(fx);
 
   setTimeout(()=>{
     fx.remove();
     busy=false;
     setTimeout(playNext,160);
-  },3600);
+  },named?3800:3600);
 }
 
+if(TEST.length){
+  const run=()=>{TEST.forEach(t=>enqueue(t.div,t.name));};
+  setTimeout(run,600);
+  if(params.get("loop")) setInterval(()=>{if(!busy&&!queue.length) run();},1000);
+}else{
+  startLive();
+}
+
+async function startLive(){
+const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");
+const { getDatabase, ref, onValue } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js");
+const { firebaseConfig, ROOM_ID } = await import("./config.js");
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+const soldRef=ref(db,`boards/${ROOM_ID}/sold`);
 onValue(soldRef,snap=>{
   const current=snap.val()||{};
 
@@ -216,11 +233,12 @@ onValue(soldRef,snap=>{
   Object.entries(DIVISIONS).forEach(([name,teams])=>{
     const wasSold=divisionIsSold(previous,teams);
     const isSold=divisionIsSold(current,teams);
-    if(!wasSold && isSold) enqueue(name);
+    if(!wasSold && isSold) enqueue(name,current[teams[0]]);
   });
 
   previous={...current};
 });
+}
 </script>
 </body>
 </html>
