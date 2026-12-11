@@ -146,10 +146,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 <div id="stage"></div>
 <script type="module">
 import { runScene } from "./team-scenes.js";
+import { flashName } from "./name-flash.js";
 
-// Preview without touching the live board: team-alerts.html?test=BUF,PHI,MIA (add &loop=1 to repeat)
+// Preview without touching the live board: team-alerts.html?test=BUF,PHI:CardKing88,MIA (CODE:Name shows a buyer name; add &loop=1 to repeat)
 const params=new URLSearchParams(location.search);
-const TEST=(params.get("test")||"").toUpperCase().split(",").map(s=>s.trim()).filter(Boolean);
+const TEST=(params.get("test")||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>{const [c,...n]=s.split(":");return {code:c.toUpperCase(),name:n.join(":")||true};});
 
 const META={"BUF": {"name": "BILLS", "slug": "buf", "effect": "charge", "accent": "#C60C30", "secondary": "#00338D"}, "MIA": {"name": "DOLPHINS", "slug": "mia", "effect": "splash", "accent": "#008E97", "secondary": "#FC4C02"}, "NE": {"name": "PATRIOTS", "slug": "ne", "effect": "patriot", "accent": "#C8102E", "secondary": "#002244"}, "NYJ": {"name": "JETS", "slug": "nyj", "effect": "jet", "accent": "#125740", "secondary": "#FFFFFF"}, "BAL": {"name": "RAVENS", "slug": "bal", "effect": "swoop", "accent": "#241773", "secondary": "#9E7C0C"}, "CIN": {"name": "BENGALS", "slug": "cin", "effect": "pounce", "accent": "#FB4F14", "secondary": "#000000"}, "CLE": {"name": "BROWNS", "slug": "cle", "effect": "slam", "accent": "#FF3C00", "secondary": "#311D00"}, "PIT": {"name": "STEELERS", "slug": "pit", "effect": "steel", "accent": "#FFB612", "secondary": "#101820"}, "HOU": {"name": "TEXANS", "slug": "hou", "effect": "bull", "accent": "#03202F", "secondary": "#A71930"}, "IND": {"name": "COLTS", "slug": "ind", "effect": "gallop", "accent": "#002C5F", "secondary": "#FFFFFF"}, "JAX": {"name": "JAGUARS", "slug": "jax", "effect": "pounce", "accent": "#00A5B5", "secondary": "#D7A22A"}, "TEN": {"name": "TITANS", "slug": "ten", "effect": "titan", "accent": "#4B92DB", "secondary": "#C8102E"}, "DEN": {"name": "BRONCOS", "slug": "den", "effect": "gallop", "accent": "#FB4F14", "secondary": "#002244"}, "KC": {"name": "CHIEFS", "slug": "kc", "effect": "arrow", "accent": "#E31837", "secondary": "#FFB81C"}, "LV": {"name": "RAIDERS", "slug": "lv", "effect": "raid", "accent": "#A5ACAF", "secondary": "#000000"}, "LAC": {"name": "CHARGERS", "slug": "lac", "effect": "bolt", "accent": "#0080C6", "secondary": "#FFC20E"}, "DAL": {"name": "COWBOYS", "slug": "dal", "effect": "star", "accent": "#003594", "secondary": "#869397"}, "NYG": {"name": "GIANTS", "slug": "nyg", "effect": "giant", "accent": "#0B2265", "secondary": "#A71930"}, "PHI": {"name": "EAGLES", "slug": "phi", "effect": "swoop", "accent": "#004C54", "secondary": "#A5ACAF"}, "WAS": {"name": "COMMANDERS", "slug": "was", "effect": "command", "accent": "#5A1414", "secondary": "#FFB612"}, "CHI": {"name": "BEARS", "slug": "chi", "effect": "maul", "accent": "#C83803", "secondary": "#0B162A"}, "DET": {"name": "LIONS", "slug": "det", "effect": "roar", "accent": "#0076B6", "secondary": "#B0B7BC"}, "GB": {"name": "PACKERS", "slug": "gb", "effect": "pack", "accent": "#203731", "secondary": "#FFB612"}, "MIN": {"name": "VIKINGS", "slug": "min", "effect": "viking", "accent": "#4F2683", "secondary": "#FFC62F"}, "ATL": {"name": "FALCONS", "slug": "atl", "effect": "swoop", "accent": "#A71930", "secondary": "#000000"}, "CAR": {"name": "PANTHERS", "slug": "car", "effect": "pounce", "accent": "#0085CA", "secondary": "#101820"}, "NO": {"name": "SAINTS", "slug": "no", "effect": "saint", "accent": "#D3BC8D", "secondary": "#101820"}, "TB": {"name": "BUCCANEERS", "slug": "tb", "effect": "cannon", "accent": "#D50A0A", "secondary": "#34302B"}, "ARI": {"name": "CARDINALS", "slug": "ari", "effect": "swoop", "accent": "#97233F", "secondary": "#000000"}, "LAR": {"name": "RAMS", "slug": "lar", "effect": "ram", "accent": "#003594", "secondary": "#FFA300"}, "SF": {"name": "49ERS", "slug": "sf", "effect": "goldrush", "accent": "#AA0000", "secondary": "#B3995D"}, "SEA": {"name": "SEAHAWKS", "slug": "sea", "effect": "swoop", "accent": "#002244", "secondary": "#69BE28"}};
 
@@ -336,8 +337,8 @@ function playTeamSound(effect){
   setTimeout(()=>boom(0,.32),1450);
 }
 
-function enqueue(code){
-  queue.push(code);
+function enqueue(code,name){
+  queue.push({code,name});
   playNext();
 }
 
@@ -345,7 +346,7 @@ function playNext(){
   if(busy||!queue.length)return;
   busy=true;
 
-  const code=queue.shift();
+  const {code,name}=queue.shift();
   const m=META[code];
   if(!m){busy=false;playNext();return;}
   const fx=document.createElement("div");
@@ -375,12 +376,14 @@ function playNext(){
 
   if(!themed) addTeamEffects(code,fx,m);
   shatterLogo(fx,m);
+  // Buyer's name flashes across in team colours (the control center sends it as the team's value).
+  const named=flashName(fx,name,{accent:m.accent,secondary:m.secondary,delay:1.1,hold:1.5,top:"84%"});
 
   setTimeout(()=>{
     fx.remove();
     busy=false;
     setTimeout(playNext,140);
-  },3300);
+  },named?3650:3300);
 }
 
 const SFX={
@@ -392,7 +395,7 @@ const SFX={
 };
 
 if(TEST.length){
-  const run=()=>{TEST.forEach(enqueue);};
+  const run=()=>{TEST.forEach(t=>enqueue(t.code,t.name));};
   setTimeout(run,600);
   if(params.get("loop")) setInterval(()=>{if(!busy&&!queue.length) run();},1000);
 }else{
@@ -415,7 +418,7 @@ onValue(soldRef,snap=>{
   }
 
   Object.keys(META).forEach(code=>{
-    if(!previous[code]&&current[code]) enqueue(code);
+    if(!previous[code]&&current[code]) enqueue(code,current[code]);
   });
 
   previous={...current};

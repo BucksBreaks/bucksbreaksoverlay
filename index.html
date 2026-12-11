@@ -98,12 +98,30 @@ body{font-family:Arial,Helvetica,sans-serif}
   color:#9a0d12;
 }
 
+/* Buyer's name on a taken division */
+.buyer{
+  position:absolute;left:6%;right:6%;top:58%;z-index:6;
+  transform:translateY(-50%) scale(.4);opacity:0;
+  padding:5px 8px;border-radius:8px;
+  background:linear-gradient(180deg,#1b1b1f,#000);border:2px solid #fff;
+  box-shadow:0 0 12px rgba(255,28,35,.85);
+  color:#fff;font-weight:900;font-size:22px;line-height:1.05;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s;
+}
+.buyer small{display:block;font-size:10px;letter-spacing:.25em;color:#ffcf3f;font-weight:900}
+.division.sold .buyer.on{transform:translateY(-50%) scale(1);opacity:1}
+.buyer.new{animation:buyer-glow .5s ease-in-out 4 alternate}
+@keyframes buyer-glow{to{box-shadow:0 0 26px 6px rgba(255,207,63,.95)}}
+
 @media(max-width:900px){
   .board{gap:4px}
   .division{height:104px;border-radius:8px}
   .division-name{height:25px;font-size:12px}
   .logos{height:calc(100% - 25px);padding:4px;gap:2px}
   .division.sold::before,.division.sold::after{height:6px}
+  .buyer{font-size:17px;padding:4px 6px}
+  .buyer small{font-size:8px}
 }
 </style>
 </head>
@@ -163,22 +181,49 @@ body{font-family:Arial,Helvetica,sans-serif}
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
-import { firebaseConfig, ROOM_ID } from "./config.js";
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-const soldRef = ref(db, `boards/${ROOM_ID}/sold`);
-
-onValue(soldRef, snapshot => {
-  const sold = snapshot.val() || {};
+// The control center sends the buyer's name as the value of each taken team; older data sends true (no name shown).
+function render(sold){
   document.querySelectorAll(".division").forEach(el => {
     const teams = el.dataset.teams.split(",");
     const divisionSold = teams.every(team => !!sold[team]);
     el.classList.toggle("sold", divisionSold);
+    const v = sold[teams[0]];
+    const name = divisionSold && typeof v === "string" ? v.trim().slice(0, 30) : "";
+    let b = el.querySelector(".buyer");
+    if (!b) {
+      b = document.createElement("div");
+      b.className = "buyer";
+      b.innerHTML = "<small>TAKEN BY</small><span></span>";
+      el.appendChild(b);
+    }
+    const span = b.querySelector("span");
+    if (span.textContent !== name) {
+      span.textContent = name; // textContent: a buyer's name is never treated as HTML
+      b.classList.remove("new");
+      if (name) { void b.offsetWidth; b.classList.add("new"); }
+    }
+    b.classList.toggle("on", !!name);
   });
-});
+}
+
+// Preview without the live board: index.html?test=AFC EAST:Golfdad,NFC NORTH:Chelsea
+const test = new URLSearchParams(location.search).get("test");
+if (test) {
+  const DIVS = {};
+  document.querySelectorAll(".division").forEach(el => { DIVS[el.querySelector(".division-name").textContent.trim()] = el.dataset.teams.split(","); });
+  const sold = {};
+  render(sold);
+  test.split(",").forEach((part, i) => {
+    const [d, ...n] = part.split(":");
+    setTimeout(() => { (DIVS[d.trim().toUpperCase()] || []).forEach(t => sold[t] = n.join(":") || true); render({ ...sold }); }, 800 + i * 1500);
+  });
+} else {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");
+  const { getDatabase, ref, onValue } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js");
+  const { firebaseConfig, ROOM_ID } = await import("./config.js");
+  const db = getDatabase(initializeApp(firebaseConfig));
+  onValue(ref(db, `boards/${ROOM_ID}/sold`), snapshot => render(snapshot.val() || {}));
+}
 </script>
 </body>
 </html>
