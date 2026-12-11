@@ -145,14 +145,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 <body>
 <div id="stage"></div>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js";
-import { firebaseConfig, ROOM_ID } from "./config.js";
+import { runScene } from "./team-scenes.js";
+
+// Preview without touching the live board: team-alerts.html?test=BUF,PHI,MIA (add &loop=1 to repeat)
+const params=new URLSearchParams(location.search);
+const TEST=(params.get("test")||"").toUpperCase().split(",").map(s=>s.trim()).filter(Boolean);
 
 const META={"BUF": {"name": "BILLS", "slug": "buf", "effect": "charge", "accent": "#C60C30", "secondary": "#00338D"}, "MIA": {"name": "DOLPHINS", "slug": "mia", "effect": "splash", "accent": "#008E97", "secondary": "#FC4C02"}, "NE": {"name": "PATRIOTS", "slug": "ne", "effect": "patriot", "accent": "#C8102E", "secondary": "#002244"}, "NYJ": {"name": "JETS", "slug": "nyj", "effect": "jet", "accent": "#125740", "secondary": "#FFFFFF"}, "BAL": {"name": "RAVENS", "slug": "bal", "effect": "swoop", "accent": "#241773", "secondary": "#9E7C0C"}, "CIN": {"name": "BENGALS", "slug": "cin", "effect": "pounce", "accent": "#FB4F14", "secondary": "#000000"}, "CLE": {"name": "BROWNS", "slug": "cle", "effect": "slam", "accent": "#FF3C00", "secondary": "#311D00"}, "PIT": {"name": "STEELERS", "slug": "pit", "effect": "steel", "accent": "#FFB612", "secondary": "#101820"}, "HOU": {"name": "TEXANS", "slug": "hou", "effect": "bull", "accent": "#03202F", "secondary": "#A71930"}, "IND": {"name": "COLTS", "slug": "ind", "effect": "gallop", "accent": "#002C5F", "secondary": "#FFFFFF"}, "JAX": {"name": "JAGUARS", "slug": "jax", "effect": "pounce", "accent": "#00A5B5", "secondary": "#D7A22A"}, "TEN": {"name": "TITANS", "slug": "ten", "effect": "titan", "accent": "#4B92DB", "secondary": "#C8102E"}, "DEN": {"name": "BRONCOS", "slug": "den", "effect": "gallop", "accent": "#FB4F14", "secondary": "#002244"}, "KC": {"name": "CHIEFS", "slug": "kc", "effect": "arrow", "accent": "#E31837", "secondary": "#FFB81C"}, "LV": {"name": "RAIDERS", "slug": "lv", "effect": "raid", "accent": "#A5ACAF", "secondary": "#000000"}, "LAC": {"name": "CHARGERS", "slug": "lac", "effect": "bolt", "accent": "#0080C6", "secondary": "#FFC20E"}, "DAL": {"name": "COWBOYS", "slug": "dal", "effect": "star", "accent": "#003594", "secondary": "#869397"}, "NYG": {"name": "GIANTS", "slug": "nyg", "effect": "giant", "accent": "#0B2265", "secondary": "#A71930"}, "PHI": {"name": "EAGLES", "slug": "phi", "effect": "swoop", "accent": "#004C54", "secondary": "#A5ACAF"}, "WAS": {"name": "COMMANDERS", "slug": "was", "effect": "command", "accent": "#5A1414", "secondary": "#FFB612"}, "CHI": {"name": "BEARS", "slug": "chi", "effect": "maul", "accent": "#C83803", "secondary": "#0B162A"}, "DET": {"name": "LIONS", "slug": "det", "effect": "roar", "accent": "#0076B6", "secondary": "#B0B7BC"}, "GB": {"name": "PACKERS", "slug": "gb", "effect": "pack", "accent": "#203731", "secondary": "#FFB612"}, "MIN": {"name": "VIKINGS", "slug": "min", "effect": "viking", "accent": "#4F2683", "secondary": "#FFC62F"}, "ATL": {"name": "FALCONS", "slug": "atl", "effect": "swoop", "accent": "#A71930", "secondary": "#000000"}, "CAR": {"name": "PANTHERS", "slug": "car", "effect": "pounce", "accent": "#0085CA", "secondary": "#101820"}, "NO": {"name": "SAINTS", "slug": "no", "effect": "saint", "accent": "#D3BC8D", "secondary": "#101820"}, "TB": {"name": "BUCCANEERS", "slug": "tb", "effect": "cannon", "accent": "#D50A0A", "secondary": "#34302B"}, "ARI": {"name": "CARDINALS", "slug": "ari", "effect": "swoop", "accent": "#97233F", "secondary": "#000000"}, "LAR": {"name": "RAMS", "slug": "lar", "effect": "ram", "accent": "#003594", "secondary": "#FFA300"}, "SF": {"name": "49ERS", "slug": "sf", "effect": "goldrush", "accent": "#AA0000", "secondary": "#B3995D"}, "SEA": {"name": "SEAHAWKS", "slug": "sea", "effect": "swoop", "accent": "#002244", "secondary": "#69BE28"}};
-const app=initializeApp(firebaseConfig);
-const db=getDatabase(app);
-const soldRef=ref(db,`boards/${ROOM_ID}/teamBreakSold`);
 
 let initialized=false;
 let previous={};
@@ -161,6 +160,17 @@ let busy=false;
 
 function logoUrl(slug){
   return `https://a.espncdn.com/i/teamlogos/nfl/500/${slug}.png`;
+}
+
+// If the logo can't load (no internet to ESPN, blocked image), show a badge in team colours instead of a broken image.
+function badgeUrl(m){
+  const code=Object.keys(META).find(k=>META[k]===m)||"";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="${m.accent}" stroke="${m.secondary}" stroke-width="12"/><text x="100" y="${code.length>2?122:128}" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${code.length>2?62:78}" fill="#fff" text-anchor="middle" stroke="#000" stroke-width="3" paint-order="stroke">${code}</text></svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(svg);
+}
+function teamLogo(img,m){
+  img.onerror=()=>{img.onerror=null;img.src=badgeUrl(m);};
+  img.src=logoUrl(m.slug);
 }
 
 function particle(fx, text, x, y, size=34){
@@ -209,10 +219,9 @@ function addTeamEffects(code, fx, m){
 }
 
 function shatterLogo(fx,m){
-  const src=logoUrl(m.slug);
   const center=document.createElement("img");
   center.className="centerLogo";
-  center.src=src;
+  teamLogo(center,m);
   fx.appendChild(center);
 
   const clips=[
@@ -231,7 +240,7 @@ function shatterLogo(fx,m){
     clips.forEach((clip,i)=>{
       const shard=document.createElement("img");
       shard.className="shard";
-      shard.src=src;
+      shard.src=center.src;
       shard.style.clipPath=clip;
       const angle=(Math.PI*2*i/clips.length)+(Math.random()*.4-.2);
       const dist=170+Math.random()*260;
@@ -338,25 +347,33 @@ function playNext(){
 
   const code=queue.shift();
   const m=META[code];
-  playTeamSound(m.effect);
+  if(!m){busy=false;playNext();return;}
   const fx=document.createElement("div");
   fx.className=`fx ${m.effect}`;
   fx.style.setProperty("--accent",m.accent);
   fx.style.setProperty("--secondary",m.secondary);
+  document.getElementById("stage").appendChild(fx);
 
-  const hero=document.createElement("img");
-  hero.className="hero";
-  hero.src=logoUrl(m.slug);
-  hero.alt="";
-  fx.appendChild(hero);
+  // Teams with their own scene (team-scenes.js) play it; everyone else keeps the logo fly-across.
+  let themed=false;
+  try{ themed=runScene(code,fx,m,SFX); }catch(e){ console.error("[scene]",code,e); fx.innerHTML=""; themed=false; }
+  if(!themed){
+    try{ playTeamSound(m.effect); }catch(e){}
+    const hero=document.createElement("img");
+    hero.className="hero";
+    teamLogo(hero,m);
+    hero.alt="";
+    fx.appendChild(hero);
+  }else{
+    try{ setTimeout(()=>boom(0,.32),1450); }catch(e){}
+  }
 
   const label=document.createElement("div");
   label.className="label";
   label.innerHTML=`${m.name}<small>TAKEN!</small>`;
   fx.appendChild(label);
 
-  document.getElementById("stage").appendChild(fx);
-  addTeamEffects(code,fx,m);
+  if(!themed) addTeamEffects(code,fx,m);
   shatterLogo(fx,m);
 
   setTimeout(()=>{
@@ -366,6 +383,28 @@ function playNext(){
   },3300);
 }
 
+const SFX={
+  tone:(...a)=>{try{tone(...a)}catch(e){}},
+  noise:(...a)=>{try{noise(...a)}catch(e){}},
+  whoosh:(...a)=>{try{whoosh(...a)}catch(e){}},
+  splash:()=>{try{splashSound(0)}catch(e){}}
+};
+
+if(TEST.length){
+  const run=()=>{TEST.forEach(enqueue);};
+  setTimeout(run,600);
+  if(params.get("loop")) setInterval(()=>{if(!busy&&!queue.length) run();},1000);
+}else{
+  startLive();
+}
+
+async function startLive(){
+const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");
+const { getDatabase, ref, onValue } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-database.js");
+const { firebaseConfig, ROOM_ID } = await import("./config.js");
+const app=initializeApp(firebaseConfig);
+const db=getDatabase(app);
+const soldRef=ref(db,`boards/${ROOM_ID}/teamBreakSold`);
 onValue(soldRef,snap=>{
   const current=snap.val()||{};
   if(!initialized){
@@ -380,6 +419,7 @@ onValue(soldRef,snap=>{
 
   previous={...current};
 });
+}
 </script>
 </body>
 </html>
