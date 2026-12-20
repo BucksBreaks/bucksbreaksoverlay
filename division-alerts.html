@@ -68,7 +68,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 <script type="module">
 import { flashName } from "./name-flash.js";
 
-// Preview without touching the live board: division-alerts.html?test=AFC EAST:Golfdad,NFC NORTH (add &loop=1 to repeat)
+// Preview without touching the live board: division-alerts.html?test=AFC EAST:Golfdad,NFC NORTH (add &loop=1 to repeat). Real buys still play while ?test= is on.
 const params=new URLSearchParams(location.search);
 const TEST=(params.get("test")||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>{const [d,...n]=s.split(":");return {div:d.toUpperCase(),name:n.join(":")||true};});
 
@@ -91,6 +91,7 @@ let initialized=false;
 let previous={};
 let queue=[];
 let busy=false;
+let busySince=0; // an alert never blocks the queue for more than 9 s, even if one fails part-way or timers are paused
 
 function logo(code){
   return `https://a.espncdn.com/i/teamlogos/nfl/500/${SLUGS[code]}.png`;
@@ -162,8 +163,10 @@ function enqueue(name,buyer){
 }
 
 function playNext(){
+  if(busy&&Date.now()-busySince>9000){ busy=false; document.querySelectorAll('#stage > .fx').forEach(e=>e.remove()); }
   if(busy||!queue.length)return;
   busy=true;
+  busySince=Date.now();
 
   const {name,buyer}=queue.shift();
   const teams=DIVISIONS[name];
@@ -210,9 +213,10 @@ if(TEST.length){
   const run=()=>{TEST.forEach(t=>enqueue(t.div,t.name));};
   setTimeout(run,600);
   if(params.get("loop")) setInterval(()=>{if(!busy&&!queue.length) run();},1000);
-}else{
-  startLive();
 }
+// Always follow the live board, even with ?test= left on the address, so real buys never go silent.
+// If the live connection can't start (internet blip while the source loads), try again instead of staying silent all night.
+startLive().catch(e=>{console.error("[alerts] live board did not start, retrying",e);setTimeout(()=>location.reload(),15000);});
 
 async function startLive(){
 const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");
