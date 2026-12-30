@@ -150,6 +150,8 @@ import { flashName } from "./name-flash.js";
 
 // Preview without touching the live board: team-alerts.html?test=BUF,PHI:CardKing88,MIA (CODE:Name shows a buyer name; add &loop=1 to repeat). Real buys still play while ?test= is on.
 const params=new URLSearchParams(location.search);
+// ?mute=1: pictures only, no sound (used on the breaker screen, which sits near the stream mic).
+const MUTE=params.get("mute")==="1";
 const TEST=(params.get("test")||"").split(",").map(s=>s.trim()).filter(Boolean).map(s=>{const [c,...n]=s.split(":");return {code:c.toUpperCase(),name:n.join(":")||true};});
 
 const META={"BUF": {"name": "BILLS", "slug": "buf", "effect": "charge", "accent": "#C60C30", "secondary": "#00338D"}, "MIA": {"name": "DOLPHINS", "slug": "mia", "effect": "splash", "accent": "#008E97", "secondary": "#FC4C02"}, "NE": {"name": "PATRIOTS", "slug": "ne", "effect": "patriot", "accent": "#C8102E", "secondary": "#002244"}, "NYJ": {"name": "JETS", "slug": "nyj", "effect": "jet", "accent": "#125740", "secondary": "#FFFFFF"}, "BAL": {"name": "RAVENS", "slug": "bal", "effect": "swoop", "accent": "#241773", "secondary": "#9E7C0C"}, "CIN": {"name": "BENGALS", "slug": "cin", "effect": "pounce", "accent": "#FB4F14", "secondary": "#000000"}, "CLE": {"name": "BROWNS", "slug": "cle", "effect": "slam", "accent": "#FF3C00", "secondary": "#311D00"}, "PIT": {"name": "STEELERS", "slug": "pit", "effect": "steel", "accent": "#FFB612", "secondary": "#101820"}, "HOU": {"name": "TEXANS", "slug": "hou", "effect": "bull", "accent": "#03202F", "secondary": "#A71930"}, "IND": {"name": "COLTS", "slug": "ind", "effect": "gallop", "accent": "#002C5F", "secondary": "#FFFFFF"}, "JAX": {"name": "JAGUARS", "slug": "jax", "effect": "pounce", "accent": "#00A5B5", "secondary": "#D7A22A"}, "TEN": {"name": "TITANS", "slug": "ten", "effect": "titan", "accent": "#4B92DB", "secondary": "#C8102E"}, "DEN": {"name": "BRONCOS", "slug": "den", "effect": "gallop", "accent": "#FB4F14", "secondary": "#002244"}, "KC": {"name": "CHIEFS", "slug": "kc", "effect": "arrow", "accent": "#E31837", "secondary": "#FFB81C"}, "LV": {"name": "RAIDERS", "slug": "lv", "effect": "raid", "accent": "#A5ACAF", "secondary": "#000000"}, "LAC": {"name": "CHARGERS", "slug": "lac", "effect": "bolt", "accent": "#0080C6", "secondary": "#FFC20E"}, "DAL": {"name": "COWBOYS", "slug": "dal", "effect": "star", "accent": "#003594", "secondary": "#869397"}, "NYG": {"name": "GIANTS", "slug": "nyg", "effect": "giant", "accent": "#0B2265", "secondary": "#A71930"}, "PHI": {"name": "EAGLES", "slug": "phi", "effect": "swoop", "accent": "#004C54", "secondary": "#A5ACAF"}, "WAS": {"name": "COMMANDERS", "slug": "was", "effect": "command", "accent": "#5A1414", "secondary": "#FFB612"}, "CHI": {"name": "BEARS", "slug": "chi", "effect": "maul", "accent": "#C83803", "secondary": "#0B162A"}, "DET": {"name": "LIONS", "slug": "det", "effect": "roar", "accent": "#0076B6", "secondary": "#B0B7BC"}, "GB": {"name": "PACKERS", "slug": "gb", "effect": "pack", "accent": "#203731", "secondary": "#FFB612"}, "MIN": {"name": "VIKINGS", "slug": "min", "effect": "viking", "accent": "#4F2683", "secondary": "#FFC62F"}, "ATL": {"name": "FALCONS", "slug": "atl", "effect": "swoop", "accent": "#A71930", "secondary": "#000000"}, "CAR": {"name": "PANTHERS", "slug": "car", "effect": "pounce", "accent": "#0085CA", "secondary": "#101820"}, "NO": {"name": "SAINTS", "slug": "no", "effect": "saint", "accent": "#D3BC8D", "secondary": "#101820"}, "TB": {"name": "BUCCANEERS", "slug": "tb", "effect": "cannon", "accent": "#D50A0A", "secondary": "#34302B"}, "ARI": {"name": "CARDINALS", "slug": "ari", "effect": "swoop", "accent": "#97233F", "secondary": "#000000"}, "LAR": {"name": "RAMS", "slug": "lar", "effect": "ram", "accent": "#003594", "secondary": "#FFA300"}, "SF": {"name": "49ERS", "slug": "sf", "effect": "goldrush", "accent": "#AA0000", "secondary": "#B3995D"}, "SEA": {"name": "SEAHAWKS", "slug": "sea", "effect": "swoop", "accent": "#002244", "secondary": "#69BE28"}};
@@ -266,6 +268,7 @@ function ctx(){
   return audioCtx;
 }
 function tone(freq=220,dur=.18,type="sine",vol=.16,delay=0,slideTo=null){
+  if(MUTE) return;
   const c=ctx(), o=c.createOscillator(), g=c.createGain(), t=c.currentTime+delay;
   o.type=type; o.frequency.setValueAtTime(freq,t);
   if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
@@ -275,6 +278,7 @@ function tone(freq=220,dur=.18,type="sine",vol=.16,delay=0,slideTo=null){
   o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+.03);
 }
 function noise(dur=.25,vol=.12,delay=0,filterFreq=1200){
+  if(MUTE) return;
   const c=ctx(), len=Math.floor(c.sampleRate*dur), buffer=c.createBuffer(1,len,c.sampleRate);
   const data=buffer.getChannelData(0);
   for(let i=0;i<len;i++) data[i]=(Math.random()*2-1)*(1-i/len);
