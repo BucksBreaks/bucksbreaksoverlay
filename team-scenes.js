@@ -964,11 +964,11 @@ function bisonSvg(near) {
   const legs = (pairFar) => {
     const c = pairFar ? '#1a0f08' : dark, sh = pairFar ? '#140b06' : '#1d120a';
     return pairFar
-      ? jointLeg({ x: 96, y: 112, up: 26, lo: 30, w1: 11, w2: 5, o: -0.1, front: false, fill: c, shade: sh, foot: '#0a0705' })
-        + jointLeg({ x: 214, y: 116, up: 24, lo: 30, w1: 12, w2: 5.5, o: -0.55, front: true, fill: c, shade: sh, foot: '#0a0705' })
-      : jointLeg({ x: 82, y: 112, up: 26, lo: 30, w1: 12, w2: 5, o: 0, front: false, fill: c, shade: sh, foot: '#0a0705' })
-        + jointLeg({ x: 200, y: 116, up: 24, lo: 30, w1: 13, w2: 6, o: -0.45, front: true, fill: c, shade: sh, foot: '#0a0705',
-          hairy: `<path d="M187 112 C186 128 190 140 196 146 L206 142 C210 132 212 122 213 112 Z" fill="${dark}"/>` });
+      ? jointLeg({ x: 96, y: 108, up: 30, lo: 30, w1: 14, w2: 6.5, o: -0.1, front: false, fill: c, shade: sh, foot: '#0a0705' })
+        + jointLeg({ x: 214, y: 112, up: 28, lo: 30, w1: 13, w2: 7, o: -0.55, front: true, fill: c, shade: sh, foot: '#0a0705' })
+      : jointLeg({ x: 82, y: 108, up: 30, lo: 30, w1: 15, w2: 7, o: 0, front: false, fill: c, shade: sh, foot: '#0a0705' })
+        + jointLeg({ x: 200, y: 112, up: 28, lo: 30, w1: 14, w2: 7.5, o: -0.45, front: true, fill: c, shade: sh, foot: '#0a0705',
+          hairy: `<path d="M186 108 C184 126 188 140 194 148 L208 144 C212 132 214 120 214 108 Z" fill="${dark}"/>${furStrokes([[200, 130, 10, 14, 26, 100, 8, "#3a2615", 1.4, 0.8]])}` });
   };
   const body = 'M52 78 C56 64 74 56 98 56 C122 54 140 46 156 34 C170 22 190 16 206 22 C222 28 234 40 244 54 C254 60 264 70 272 84 C280 96 286 106 286 116 C284 124 276 128 268 126 C262 132 258 142 254 152 C246 150 240 144 236 138 C230 140 222 140 214 136 C196 134 176 132 150 130 C126 128 104 128 88 124 C66 120 54 104 52 78 Z';
   return `<svg class="sc-svg" viewBox="0 0 300 175" xmlns="http://www.w3.org/2000/svg">
@@ -980,82 +980,90 @@ function bisonSvg(near) {
     </defs>
     <ellipse class="rr-shadow" style="transform-origin:160px 170px" cx="160" cy="170" rx="120" ry="7" fill="url(#${id}sh)"/>
     <g class="rr-body" style="transform-origin:160px 150px">
-      ${legs(true)}
+      ${legs(true)}${legs(false)}
       <g class="rr-tail" style="transform-origin:54px 76px"><path d="M54 76 C44 82 40 96 42 110" stroke="${hind}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M42 106 C36 112 38 122 44 124 C48 118 47 110 42 106 Z" fill="${dark}"/></g>
       <path d="${body}" fill="url(#${id})"/>
       <g clip-path="url(#${id}c)">
         ${furStrokes([[200, 60, 46, 36, 150, 100, 9, '#7a5634', 1.6, 0.55], [190, 50, 36, 22, 70, 120, 7, '#94704a', 1.2, 0.5], [240, 95, 30, 30, 90, 95, 10, '#120a05', 1.8, 0.6], [110, 90, 50, 26, 70, 170, 7, '#3a2615', 1.2, 0.45], [100, 70, 40, 12, 40, 175, 6, '#8a6a48', 1, 0.4]])}
         <path d="${body}" fill="url(#${id}v)"/>
-        <path d="M150 36 C170 22 190 16 206 22 C222 28 234 40 244 54" stroke="#5f9bff" stroke-width="3" fill="none" opacity=".75"/>
-        <path d="M60 70 C70 60 90 57 110 56" stroke="#ff4a5c" stroke-width="2.4" fill="none" opacity=".55"/>
+        <ellipse cx="268" cy="96" rx="26" ry="30" fill="#0e0804" opacity=".45"/>
       </g>
       <path d="M262 124 C258 134 256 144 254 154 C248 152 242 146 238 138 C232 128 236 118 244 116 Z" fill="#160d07"/>
       ${furStrokes([[250, 138, 10, 14, 30, 95, 8, '#2e1d10', 1.3, 0.8]])}
-      <path d="M262 70 C256 58 260 46 272 42 C268 50 268 58 270 66 Z" fill="#1b1410" stroke="#3a2e26" stroke-width="1"/>
-      <path d="M266 60 C264 54 266 48 270 45" stroke="#a49a8e" stroke-width="1.2" fill="none" opacity=".7"/>
+      <path d="M258 76 C262 72 268 70 270 62 C271 58 270 54 268 52 C274 56 276 64 272 72 C268 78 262 80 258 80 Z" fill="#1b1410"/>
+      <path d="M262 74 C266 72 269 66 269 60" stroke="#a49a8e" stroke-width="1.1" fill="none" opacity=".6"/>
       <ellipse cx="270" cy="90" rx="3.4" ry="2.6" fill="#0a0604"/><circle cx="271" cy="89" r=".9" fill="#fff" opacity=".85"/>
       <path d="M262 84 C266 82 272 83 276 86" stroke="#120a05" stroke-width="2" fill="none" opacity=".8"/>
       <ellipse cx="284" cy="112" rx="2.4" ry="1.7" fill="#050302"/>
       <path d="M276 118 C280 121 284 121 286 118" stroke="#050302" stroke-width="1.2" fill="none"/>
-      ${legs(false)}
     </g>
   </svg>`;
 }
 
-// Lions: a tawny lion with a full dark mane and tufted tail, lit with Honolulu blue.
+// Lions: a tawny lion in profile with a full dark mane and tufted tail, lit with Honolulu blue.
 function lionRealSvg() {
   const id = 'lr' + ++uid;
-  const coat = '#c8964f', coatD = '#9a6a30', belly = '#e8c48a';
+  const coat = '#c8964f', coatD = '#9a6a30', belly = '#ecd0a0';
   const legs = (far) => {
-    const c = far ? '#8a5c28' : coat, sh = far ? '#7a4f22' : '#b07e3e', ft = far ? '#6e4720' : '#c48f4c';
+    const c = far ? '#94642e' : '#c08a48', sh = far ? '#80552a' : '#b07c40', ft = far ? '#7a5028' : '#c99554';
     return far
-      ? jointLeg({ x: 92, y: 102, up: 28, lo: 28, w1: 13, w2: 5.5, o: -0.12, front: false, fill: c, shade: sh, foot: ft, footW: 8 })
-        + jointLeg({ x: 206, y: 104, up: 26, lo: 30, w1: 11, w2: 6, o: -0.58, front: true, fill: c, shade: sh, foot: ft, footW: 8 })
-      : jointLeg({ x: 78, y: 102, up: 28, lo: 28, w1: 14, w2: 6, o: 0, front: false, fill: c, shade: sh, foot: ft, footW: 8.5 })
-        + jointLeg({ x: 192, y: 104, up: 26, lo: 30, w1: 12, w2: 6.5, o: -0.46, front: true, fill: c, shade: sh, foot: ft, footW: 8.5 });
+      ? jointLeg({ x: 96, y: 96, up: 34, lo: 30, w1: 17, w2: 7.5, o: -0.12, front: false, fill: c, shade: sh, foot: ft, footW: 8 })
+        + jointLeg({ x: 204, y: 100, up: 30, lo: 30, w1: 14, w2: 8.5, o: -0.58, front: true, fill: c, shade: sh, foot: ft, footW: 8.5 })
+      : jointLeg({ x: 84, y: 96, up: 34, lo: 30, w1: 18, w2: 8, o: 0, front: false, fill: c, shade: sh, foot: ft, footW: 9 })
+        + jointLeg({ x: 192, y: 100, up: 30, lo: 30, w1: 15, w2: 9, o: -0.46, front: true, fill: c, shade: sh, foot: ft, footW: 9 });
   };
-  const body = 'M54 78 C54 64 68 58 88 58 C112 56 140 58 160 56 C182 52 202 56 212 70 C220 84 218 104 208 116 C198 124 184 124 172 118 C150 116 124 116 104 116 C80 118 58 102 54 78 Z';
-  const maneBase = 'M196 52 C200 30 232 20 252 36 C262 46 264 58 260 68 C254 92 240 112 214 120 C198 116 188 98 188 80 C188 68 190 58 196 52 Z';
+  const body = 'M62 62 C90 56 130 62 150 60 C165 58 180 52 196 54 C204 58 212 80 214 104 C214 116 212 124 208 128 C200 130 194 128 188 124 C168 118 140 114 112 118 C98 122 88 124 80 122 C66 116 56 100 54 84 C54 74 56 66 62 62 Z';
+  const maneBase = 'M226 32 C212 26 194 34 186 50 C178 66 176 88 184 106 C190 120 202 130 214 132 C222 122 230 108 238 94 C246 84 248 68 246 56 C242 42 236 34 226 32 Z';
+  const face = 'M232 42 C242 34 256 38 262 46 C268 52 276 58 280 64 C282 70 278 74 272 75 C264 78 256 80 250 82 C242 84 236 80 233 72 C230 62 229 50 232 42 Z';
   let mane = '';
-  for (let i = 0; i < 140; i++) {
-    const t = rand(0, 1), a = (-210 + t * 250) * Math.PI / 180, cx = 226, cy = 70;
-    const r0 = rand(22, 34), r1 = r0 + rand(8, 18);
-    const x0 = cx + Math.cos(a) * r0 * 0.95, y0 = cy + Math.sin(a) * r0 * 1.15, x1 = cx + Math.cos(a) * r1 - 5, y1 = cy + Math.sin(a) * r1 * 1.15 + 4;
+  for (let i = 0; i < 170; i++) {
+    const a = rand(-220, 60) * Math.PI / 180, cx = 214, cy = 80;
+    const r0 = rand(26, 40), r1 = r0 + rand(6, 12);
+    const x0 = cx + Math.cos(a) * r0 * 0.9, y0 = cy + Math.sin(a) * r0 * 1.2, x1 = cx + Math.cos(a) * r1 * 0.9 - 7, y1 = cy + Math.sin(a) * r1 * 1.2 + 5;
     const c = ['#4a2a12', '#5e3818', '#7a4a20', '#3a200c', '#9a6630', '#6a3e1a'][i % 6];
     mane += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} Q${((x0 + x1) / 2 + rand(-4, 4)).toFixed(1)} ${((y0 + y1) / 2 + rand(-4, 4)).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="${rand(2, 4.5).toFixed(1)}" stroke-linecap="round" fill="none"/>`;
   }
-  const maneIn = furStrokes([[222, 74, 30, 40, 160, 120, 10, '#7a4a20', 2.2, 0.8], [222, 74, 28, 38, 90, 100, 9, '#a8743a', 1.6, 0.6]]);
-  return `<svg class="sc-svg" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
+  const maneIn = furStrokes([[214, 80, 34, 50, 220, 115, 11, '#7a4a20', 2.2, 0.8], [214, 80, 30, 46, 120, 100, 9, '#b07a3c', 1.6, 0.6], [200, 110, 18, 20, 40, 95, 10, '#3a200c', 2, 0.7]]);
+  return `<svg class="sc-svg" viewBox="0 0 300 172" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${coatD}"/><stop offset=".35" stop-color="${coat}"/><stop offset=".8" stop-color="${belly}"/><stop offset="1" stop-color="#d4ab6c"/></linearGradient>
-      <radialGradient id="${id}m" cx=".3" cy=".4"><stop offset="0" stop-color="#e0b070" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${coatD}"/><stop offset=".35" stop-color="${coat}"/><stop offset=".78" stop-color="${belly}"/><stop offset="1" stop-color="#d9b47a"/></linearGradient>
+      <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a87436"/><stop offset=".5" stop-color="${coat}"/><stop offset="1" stop-color="#e2bd84"/></linearGradient>
+      <radialGradient id="${id}m" cx=".4" cy=".35"><stop offset="0" stop-color="#f0c888" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}d"><stop offset="0" stop-color="#4a2c10" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
       <radialGradient id="${id}sh"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}mn" cx=".65" cy=".35" r=".75"><stop offset="0" stop-color="#8a5626"/><stop offset=".6" stop-color="#5a3416"/><stop offset="1" stop-color="#341c0a"/></radialGradient>
       <clipPath id="${id}c"><path d="${body}"/></clipPath>
       <clipPath id="${id}mc"><path d="${maneBase}"/></clipPath>
-      <radialGradient id="${id}mn" cx=".6" cy=".35" r=".7"><stop offset="0" stop-color="#8a5626"/><stop offset=".6" stop-color="#5a3416"/><stop offset="1" stop-color="#341c0a"/></radialGradient>
+      <clipPath id="${id}fc"><path d="${face}"/></clipPath>
     </defs>
-    <ellipse class="rr-shadow" style="transform-origin:150px 160px" cx="150" cy="160" rx="115" ry="6" fill="url(#${id}sh)"/>
+    <ellipse class="rr-shadow" style="transform-origin:150px 160px" cx="150" cy="164" rx="112" ry="6" fill="url(#${id}sh)"/>
     <g class="rr-body" style="transform-origin:150px 140px"><g class="rr-spine" style="transform-origin:140px 90px">
       ${legs(true)}
-      <g class="rr-tail" style="transform-origin:56px 74px"><path d="M56 74 C36 66 22 72 12 60" stroke="${coat}" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="58" rx="7" ry="5" fill="#3a200c" transform="rotate(-30 10 58)"/></g>
+      <g class="rr-tail" style="transform-origin:60px 66px"><path d="M60 66 C40 60 26 66 16 54" stroke="${coatD}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M60 66 C40 60 26 66 16 54" stroke="${coat}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M18 56 C10 58 4 52 6 46 C10 44 16 46 20 52 Z" fill="#3a200c"/>${furStrokes([[12, 51, 6, 5, 14, 200, 5, '#5e3818', 1.4, 0.9]])}</g>
+      ${legs(false)}
       <path d="${body}" fill="url(#${id})"/>
       <g clip-path="url(#${id}c)">
-        <ellipse cx="90" cy="82" rx="26" ry="20" fill="url(#${id}m)"/><ellipse cx="180" cy="86" rx="24" ry="22" fill="url(#${id}m)"/>
-        ${furStrokes([[130, 74, 70, 16, 90, 178, 6, '#a87436', 1, 0.45], [130, 108, 70, 10, 50, 175, 5, '#f2d6a2', 1, 0.4]])}
-        <path d="M60 66 C90 56 140 54 170 58" stroke="#3aa0ff" stroke-width="2.6" fill="none" opacity=".7"/>
+        <ellipse cx="84" cy="84" rx="28" ry="24" fill="url(#${id}m)"/><ellipse cx="180" cy="84" rx="22" ry="26" fill="url(#${id}m)"/>
+        <ellipse cx="140" cy="104" rx="40" ry="12" fill="url(#${id}d)"/>
+        ${furStrokes([[130, 74, 72, 16, 110, 178, 6, '#a87436', 1, 0.4], [130, 110, 66, 9, 60, 175, 5, '#f6dcae', 1, 0.45]])}
       </g>
       ${mane}
       <path d="${maneBase}" fill="url(#${id}mn)"/>
       <g clip-path="url(#${id}mc)">${maneIn}</g>
-      <path d="M214 50 C226 42 244 46 252 58 C258 66 262 74 262 80 C262 88 256 92 248 92 C240 98 228 96 222 88 C214 80 210 62 214 50 Z" fill="${coat}"/>
-      <path d="M244 70 C252 70 262 74 262 82 C262 88 256 92 248 92 C242 92 238 86 240 78 Z" fill="${belly}"/>
-      <path d="M256 74 C260 72 264 74 263 78 C261 80 257 80 255 78 Z" fill="#3a2418"/>
-      <path d="M258 80 L258 85 M252 88 C255 90 259 90 261 88" stroke="#3a2418" stroke-width="1.3" fill="none"/>
-      <path d="M232 60 C236 57 242 57 245 60" stroke="#3a2418" stroke-width="2" fill="none"/>
-      <ellipse cx="240" cy="63" rx="3" ry="2" fill="#d99a24"/><circle cx="240.6" cy="63" r="1.1" fill="#111"/>
-      <path d="M220 46 C218 40 222 36 228 38 C228 42 226 46 222 48 Z" fill="${coatD}"/>
-      <path d="M216 52 C226 44 240 44 250 54" stroke="#3aa0ff" stroke-width="1.8" fill="none" opacity=".6"/>
-      ${legs(false)}
+      <path d="M236 40 C232 32 238 26 244 30 C246 34 244 38 240 42 Z" fill="${coatD}"/><path d="M238 36 C238 32 241 31 242 33" stroke="#3a200c" stroke-width="1.4" fill="none"/>
+      <path d="${face}" fill="url(#${id}f)"/>
+      <g clip-path="url(#${id}fc)">
+        <path d="M232 52 C244 50 256 52 268 58" stroke="#8a5a28" stroke-width="3" fill="none" opacity=".45"/>
+        <path d="M256 66 C262 72 270 76 278 74 L282 82 L250 86 Z" fill="#f3e2c4"/>
+        ${furStrokes([[250, 60, 16, 14, 60, 185, 4, '#a87436', 0.9, 0.45]])}
+      </g>
+      <path d="M274 59 C278 58 282 62 281 66 C279 68 275 68 273 66 C272 63 272 60 274 59 Z" fill="#3a2418"/>
+      <path d="M277 67 L276 71 C272 74 266 74 262 72" stroke="#3a2418" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <circle cx="262" cy="66" r=".8" fill="#3a2418"/><circle cx="265" cy="68" r=".8" fill="#3a2418"/><circle cx="261" cy="70" r=".8" fill="#3a2418"/>
+      <path d="M240 48 C246 45 252 46 255 49" stroke="#5a3818" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M244 52 C247 49 252 49 254 52 C251 54 247 54 244 52 Z" fill="#c98a1c" stroke="#2a180a" stroke-width="1"/><circle cx="250" cy="51.6" r="1.3" fill="#111"/>
+      <path d="M254 52 C258 54 262 58 264 62" stroke="#2a180a" stroke-width="1" fill="none" opacity=".6"/>
     </g></g>
   </svg>`;
 }
@@ -1067,8 +1075,10 @@ function ravenSvg() {
   const wing = (far) => {
     const a = far ? '#0c0a14' : '#15111f', b = far ? '#100c1a' : '#1d1730', sheen = far ? '#2a2248' : '#3c2f6e';
     let hand = '', arm = '';
-    for (let i = 0; i < 7; i++) hand += primary(118, 30, 214 + i * 7, 74 - i * 2, 6, i % 2 ? a : b);
-    for (let i = 0; i < 8; i++) { const t = i / 7; arm += primary(124 + t * 34, 34 + t * 54, 166 - t * 10, 48 - t * 10, 7.5, i % 2 ? b : a); }
+    for (let i = 0; i < 8; i++) hand += primary(118, 30, 212 + i * 6.5, 76 - i * 2, 8, i % 2 ? a : b);
+    for (let i = 0; i < 8; i++) { const t = i / 7; arm += primary(124 + t * 34, 34 + t * 54, 166 - t * 10, 50 - t * 10, 10, i % 2 ? b : a); }
+    arm += `<path d="M160 94 C148 70 132 48 116 34 C112 48 116 60 126 72 C136 84 146 92 156 98 Z" fill="${a}" opacity=".9"/>`;
+    for (let i = 0; i < 6; i++) { const t = i / 5; arm += primary(120 + t * 34, 40 + t * 50, 150 - t * 6, 26, 6, b); }
     arm += `<path d="M162 92 C148 66 130 42 114 30 C110 36 112 42 118 46 C134 60 146 76 154 96 Z" fill="${b}"/>`;
     arm += `<path d="M156 86 C146 66 132 48 118 38" stroke="${sheen}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`;
     arm += furStrokes([[138, 60, 16, 22, 40, 225, 7, sheen, 1, 0.6]]);
@@ -1081,7 +1091,7 @@ function ravenSvg() {
     </defs>
     ${wing(true)}
     ${[[-10, 64], [-4, 70], [2, 72], [8, 70], [14, 64]].map(([a, l]) => primary(96, 108, 180 + a, l, 7, '#120e1e')).join('')}
-    <path d="M90 108 C108 90 150 84 186 90 C204 94 210 106 200 114 C176 126 124 128 90 116 Z" fill="url(#${id})"/>
+    <path d="M88 108 C106 86 150 80 188 88 C208 92 214 108 202 118 C178 130 122 130 88 118 Z" fill="url(#${id})"/>
     ${furStrokes([[150, 104, 46, 10, 60, 182, 6, '#4b3d82', 1, 0.5], [150, 116, 40, 6, 30, 178, 5, '#2b3360', 1, 0.5]])}
     <path d="M196 116 C188 126 180 132 172 134 C178 126 182 120 184 114 Z" fill="#0d0a16"/>
     ${furStrokes([[190, 120, 10, 8, 26, 115, 7, '#241c3c', 1.3, 0.9]])}
@@ -1107,6 +1117,7 @@ function stampedeReal(fx, m) {
   ];
   herd.forEach(([s, top, delay, d, near], i) => {
     const b = el(layer, 'rr-run' + (near ? '' : ' far'), bisonSvg(near));
+    if (near) b.style.filter = 'drop-shadow(0 0 .8vmin rgba(40,100,230,.75)) drop-shadow(0 0 .25vmin rgba(198,12,48,.8))';
     b.style.cssText += `--s:${s};--d:${d}s;--delay:${delay}s;--g:.44s;--phase:${-(i * 0.13).toFixed(2)}s;top:${top}vh;z-index:${near ? 3 : 1}`;
     trail(layer, s, top, delay, d, near, 8);
   });
