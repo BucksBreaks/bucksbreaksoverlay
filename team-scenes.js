@@ -175,7 +175,7 @@ let cssAdded = false;
 function addCss() {
   if (cssAdded) return;
   const s = document.createElement('style');
-  s.textContent = CSS;
+  s.textContent = CSS + CSS_REAL;
   document.head.appendChild(s);
   cssAdded = true;
 }
@@ -892,6 +892,259 @@ const FANS = {
   PIT: { colors: [['#101820', '#FFB612'], ['#FFB612', '#101820']], prop: 'towel', propColor: '#FFB612' },
   WAS: { colors: [['#5A1414', '#FFB612'], ['#FFB612', '#5A1414']], prop: 'finger', propColor: '#FFB612' },
 };
+// ---------- realistic style (test: Bills, Lions, Ravens) ----------
+// Natural animals with shading, fur or feathers, jointed legs and real gaits, lit with a glow in the team's colours.
+
+const CSS_REAL = `
+.rr-run{position:absolute;left:0;width:calc(var(--s) * max(30vw,19vh));transform:translateX(-50vw);animation:rr-run var(--d) linear var(--delay) forwards}
+.rr-run.far{filter:blur(.18vmin) brightness(.8) saturate(.85)}
+@keyframes rr-run{from{transform:translateX(-50vw)}to{transform:translateX(135vw)}}
+.rr-body{transform-box:view-box;animation:rr-bob var(--g) linear infinite;animation-delay:var(--phase)}
+@keyframes rr-bob{0%{transform:translateY(0) rotate(0)}20%{transform:translateY(-5px) rotate(-1.6deg)}45%{transform:translateY(-9px) rotate(.4deg)}70%{transform:translateY(-2px) rotate(2deg)}100%{transform:translateY(0) rotate(0)}}
+.rr-spine{transform-box:view-box;animation:rr-flex var(--g) linear infinite;animation-delay:var(--phase)}
+@keyframes rr-flex{0%,100%{transform:scaleX(1)}30%{transform:scaleX(.95)}70%{transform:scaleX(1.05)}}
+.rr-shadow{transform-box:view-box;animation:rr-shd var(--g) linear infinite;animation-delay:var(--phase)}
+@keyframes rr-shd{0%,100%{transform:scaleX(1);opacity:.55}45%{transform:scaleX(.86);opacity:.38}}
+.rl{transform-box:view-box;animation:var(--k) var(--g) linear infinite;animation-delay:calc(var(--phase) + var(--g) * var(--o))}
+@keyframes rl-fu{0%{transform:rotate(-34deg)}40%{transform:rotate(14deg)}58%{transform:rotate(30deg)}80%{transform:rotate(4deg)}100%{transform:rotate(-34deg)}}
+@keyframes rl-fl{0%{transform:rotate(-6deg)}40%{transform:rotate(0)}58%{transform:rotate(30deg)}78%{transform:rotate(95deg)}92%{transform:rotate(20deg)}100%{transform:rotate(-6deg)}}
+@keyframes rl-hu{0%{transform:rotate(-30deg)}42%{transform:rotate(16deg)}60%{transform:rotate(34deg)}82%{transform:rotate(-4deg)}100%{transform:rotate(-30deg)}}
+@keyframes rl-hl{0%{transform:rotate(14deg)}42%{transform:rotate(-4deg)}60%{transform:rotate(-14deg)}80%{transform:rotate(-58deg)}100%{transform:rotate(14deg)}}
+@keyframes rl-tail{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+.rr-tail{transform-box:view-box;animation:rl-tail var(--g) ease-in-out infinite;animation-delay:var(--phase)}
+.dust2{position:absolute;border-radius:50%;background:radial-gradient(circle at 45% 55%,rgba(196,166,122,.8) 0%,rgba(150,122,88,.5) 40%,rgba(120,96,70,0) 70%);filter:blur(.4vmin);animation:dust2 1.6s ease-out forwards}
+@keyframes dust2{0%{transform:scale(.25);opacity:.9}100%{transform:translate(-9vw,-7vh) scale(2.2);opacity:0}}
+.clod{position:absolute;width:.8vmin;height:.6vmin;border-radius:40%;background:#5b4630;animation:clod .6s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes clod{0%{transform:translate(0,0)}60%{transform:translate(calc(var(--dx) * .6),-4vh)}100%{transform:translate(var(--dx),1vh);opacity:0}}
+.rv-fly{position:absolute;left:0;top:6vh;width:max(46vw,30vh);transform:translate(-60vw,-10vh) rotate(18deg) scale(.5);animation:rv-fly 2.4s cubic-bezier(.4,.05,.5,1) .05s forwards;filter:drop-shadow(0 0 1.1vmin rgba(150,110,255,.65)) drop-shadow(0 2.4vmin 1.6vmin rgba(0,0,0,.55))}
+@keyframes rv-fly{0%{transform:translate(-60vw,-10vh) rotate(18deg) scale(.5)}35%{transform:translate(14vw,20vh) rotate(4deg) scale(1)}58%{transform:translate(38vw,24vh) rotate(-3deg) scale(1.12)}100%{transform:translate(122vw,-30vh) rotate(-18deg) scale(.68)}}
+.rv-arm{transform-box:view-box;animation:rv-arm .46s cubic-bezier(.45,0,.55,1) infinite}
+.rv-hand{transform-box:view-box;animation:rv-hand .46s cubic-bezier(.45,0,.55,1) infinite}
+.rv-arm.far,.rv-hand.far{animation-delay:.03s}
+@keyframes rv-arm{0%,100%{transform:rotate(-20deg) scaleY(1)}50%{transform:rotate(6deg) scaleY(-.55)}}
+@keyframes rv-hand{0%,100%{transform:rotate(-8deg)}25%{transform:rotate(14deg)}50%{transform:rotate(22deg)}80%{transform:rotate(-18deg)}}
+.rv-wind{position:absolute;height:.35vmin;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(200,190,255,.8),transparent);animation:eg-wind .7s ease-out forwards}
+`;
+
+// Short fur or feather strokes scattered inside ellipses and clipped to the body outline.
+function furStrokes(areas) {
+  let s = '';
+  for (const [cx, cy, rx, ry, n, ang, len, color, w = 1.4, op = 0.7] of areas) {
+    for (let i = 0; i < n; i++) {
+      const t = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+      const x = cx + Math.cos(t) * rx * r, y = cy + Math.sin(t) * ry * r;
+      const a = (ang + rand(-22, 22)) * Math.PI / 180, l = len * rand(0.6, 1.3);
+      const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l;
+      const bx = (x + x2) / 2 + rand(-1.5, 1.5), by = (y + y2) / 2 + rand(-1.5, 1.5);
+      s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} Q${bx.toFixed(1)} ${by.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity="${op}"/>`;
+    }
+  }
+  return s;
+}
+
+// A jointed leg: thigh swings at the hip, the lower leg bends at the knee, each on its own gait curve.
+// o: phase offset (fraction of a stride). front: front-leg curves, else hind-leg curves.
+function jointLeg({ x, y, up, lo, w1, w2, o, front, fill, shade, foot, footW = 0, hairy = '' }) {
+  const kx = x, ky = y + up;
+  const ku = front ? 'rl-fu' : 'rl-hu', kl = front ? 'rl-fl' : 'rl-hl';
+  const thigh = `<ellipse cx="${x}" cy="${y}" rx="${w1}" ry="${w1 * 1.15}" fill="${fill}"/><path d="M${x - w1} ${y} C${x - w1 * 0.9} ${y + up * 0.55} ${kx - w2 * 1.1} ${ky - 4} ${kx - w2} ${ky} L${kx + w2} ${ky} C${kx + w2 * 1.3} ${ky - 6} ${x + w1 * 1.05} ${y + up * 0.45} ${x + w1} ${y} Z" fill="${fill}"/><circle cx="${kx}" cy="${ky}" r="${w2}" fill="${fill}"/>`;
+  const fy = ky + lo;
+  const lower = `<circle cx="${kx}" cy="${ky}" r="${w2 * 0.95}" fill="${shade}"/><path d="M${kx - w2} ${ky} C${kx - w2 * 0.8} ${ky + lo * 0.4} ${kx - w2 * 0.6} ${fy - 8} ${kx - w2 * 0.6} ${fy - 3} L${kx + w2 * 0.7} ${fy - 3} C${kx + w2 * 0.7} ${fy - 8} ${kx + w2 * 0.9} ${ky + lo * 0.4} ${kx + w2} ${ky} Z" fill="${shade}"/>`;
+  const f = footW
+    ? `<ellipse cx="${kx + 2}" cy="${fy - 1}" rx="${footW}" ry="4" fill="${foot}"/>`
+    : `<path d="M${kx - w2 * 0.8} ${fy - 4} L${kx + w2 * 0.9} ${fy - 4} L${kx + w2 + 2} ${fy + 2} L${kx - w2 - 1} ${fy + 2} Z" fill="${foot}"/>`;
+  return `<g class="rl" style="--k:${ku};--o:${o};transform-origin:${x}px ${y}px">${thigh}${hairy}
+    <g class="rl" style="--k:${kl};--o:${o};transform-origin:${kx}px ${ky}px">${lower}${f}</g></g>`;
+}
+
+// Bills: an American bison: shaggy dark cape and beard, hump, short horns. Blue and red rim light.
+function bisonSvg(near) {
+  const id = 'bs' + ++uid;
+  const dark = '#24160d', mid = '#3d2716', light = '#6b4a2c', hind = '#5a3c22';
+  const legs = (pairFar) => {
+    const c = pairFar ? '#1a0f08' : dark, sh = pairFar ? '#140b06' : '#1d120a';
+    return pairFar
+      ? jointLeg({ x: 96, y: 112, up: 26, lo: 30, w1: 11, w2: 5, o: -0.1, front: false, fill: c, shade: sh, foot: '#0a0705' })
+        + jointLeg({ x: 214, y: 116, up: 24, lo: 30, w1: 12, w2: 5.5, o: -0.55, front: true, fill: c, shade: sh, foot: '#0a0705' })
+      : jointLeg({ x: 82, y: 112, up: 26, lo: 30, w1: 12, w2: 5, o: 0, front: false, fill: c, shade: sh, foot: '#0a0705' })
+        + jointLeg({ x: 200, y: 116, up: 24, lo: 30, w1: 13, w2: 6, o: -0.45, front: true, fill: c, shade: sh, foot: '#0a0705',
+          hairy: `<path d="M187 112 C186 128 190 140 196 146 L206 142 C210 132 212 122 213 112 Z" fill="${dark}"/>` });
+  };
+  const body = 'M52 78 C56 64 74 56 98 56 C122 54 140 46 156 34 C170 22 190 16 206 22 C222 28 234 40 244 54 C254 60 264 70 272 84 C280 96 286 106 286 116 C284 124 276 128 268 126 C262 132 258 142 254 152 C246 150 240 144 236 138 C230 140 222 140 214 136 C196 134 176 132 150 130 C126 128 104 128 88 124 C66 120 54 104 52 78 Z';
+  return `<svg class="sc-svg" viewBox="0 0 300 175" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${hind}"/><stop offset=".42" stop-color="${light}"/><stop offset=".58" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+      <radialGradient id="${id}sh"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <clipPath id="${id}c"><path d="${body}"/></clipPath>
+    </defs>
+    <ellipse class="rr-shadow" style="transform-origin:160px 170px" cx="160" cy="170" rx="120" ry="7" fill="url(#${id}sh)"/>
+    <g class="rr-body" style="transform-origin:160px 150px">
+      ${legs(true)}
+      <g class="rr-tail" style="transform-origin:54px 76px"><path d="M54 76 C44 82 40 96 42 110" stroke="${hind}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M42 106 C36 112 38 122 44 124 C48 118 47 110 42 106 Z" fill="${dark}"/></g>
+      <path d="${body}" fill="url(#${id})"/>
+      <g clip-path="url(#${id}c)">
+        ${furStrokes([[200, 60, 46, 36, 150, 100, 9, '#7a5634', 1.6, 0.55], [190, 50, 36, 22, 70, 120, 7, '#94704a', 1.2, 0.5], [240, 95, 30, 30, 90, 95, 10, '#120a05', 1.8, 0.6], [110, 90, 50, 26, 70, 170, 7, '#3a2615', 1.2, 0.45], [100, 70, 40, 12, 40, 175, 6, '#8a6a48', 1, 0.4]])}
+        <path d="${body}" fill="url(#${id}v)"/>
+        <path d="M150 36 C170 22 190 16 206 22 C222 28 234 40 244 54" stroke="#5f9bff" stroke-width="3" fill="none" opacity=".75"/>
+        <path d="M60 70 C70 60 90 57 110 56" stroke="#ff4a5c" stroke-width="2.4" fill="none" opacity=".55"/>
+      </g>
+      <path d="M262 124 C258 134 256 144 254 154 C248 152 242 146 238 138 C232 128 236 118 244 116 Z" fill="#160d07"/>
+      ${furStrokes([[250, 138, 10, 14, 30, 95, 8, '#2e1d10', 1.3, 0.8]])}
+      <path d="M262 70 C256 58 260 46 272 42 C268 50 268 58 270 66 Z" fill="#1b1410" stroke="#3a2e26" stroke-width="1"/>
+      <path d="M266 60 C264 54 266 48 270 45" stroke="#a49a8e" stroke-width="1.2" fill="none" opacity=".7"/>
+      <ellipse cx="270" cy="90" rx="3.4" ry="2.6" fill="#0a0604"/><circle cx="271" cy="89" r=".9" fill="#fff" opacity=".85"/>
+      <path d="M262 84 C266 82 272 83 276 86" stroke="#120a05" stroke-width="2" fill="none" opacity=".8"/>
+      <ellipse cx="284" cy="112" rx="2.4" ry="1.7" fill="#050302"/>
+      <path d="M276 118 C280 121 284 121 286 118" stroke="#050302" stroke-width="1.2" fill="none"/>
+      ${legs(false)}
+    </g>
+  </svg>`;
+}
+
+// Lions: a tawny lion with a full dark mane and tufted tail, lit with Honolulu blue.
+function lionRealSvg() {
+  const id = 'lr' + ++uid;
+  const coat = '#c8964f', coatD = '#9a6a30', belly = '#e8c48a';
+  const legs = (far) => {
+    const c = far ? '#8a5c28' : coat, sh = far ? '#7a4f22' : '#b07e3e', ft = far ? '#6e4720' : '#c48f4c';
+    return far
+      ? jointLeg({ x: 92, y: 102, up: 28, lo: 28, w1: 13, w2: 5.5, o: -0.12, front: false, fill: c, shade: sh, foot: ft, footW: 8 })
+        + jointLeg({ x: 206, y: 104, up: 26, lo: 30, w1: 11, w2: 6, o: -0.58, front: true, fill: c, shade: sh, foot: ft, footW: 8 })
+      : jointLeg({ x: 78, y: 102, up: 28, lo: 28, w1: 14, w2: 6, o: 0, front: false, fill: c, shade: sh, foot: ft, footW: 8.5 })
+        + jointLeg({ x: 192, y: 104, up: 26, lo: 30, w1: 12, w2: 6.5, o: -0.46, front: true, fill: c, shade: sh, foot: ft, footW: 8.5 });
+  };
+  const body = 'M54 78 C54 64 68 58 88 58 C112 56 140 58 160 56 C182 52 202 56 212 70 C220 84 218 104 208 116 C198 124 184 124 172 118 C150 116 124 116 104 116 C80 118 58 102 54 78 Z';
+  const maneBase = 'M196 52 C200 30 232 20 252 36 C262 46 264 58 260 68 C254 92 240 112 214 120 C198 116 188 98 188 80 C188 68 190 58 196 52 Z';
+  let mane = '';
+  for (let i = 0; i < 140; i++) {
+    const t = rand(0, 1), a = (-210 + t * 250) * Math.PI / 180, cx = 226, cy = 70;
+    const r0 = rand(22, 34), r1 = r0 + rand(8, 18);
+    const x0 = cx + Math.cos(a) * r0 * 0.95, y0 = cy + Math.sin(a) * r0 * 1.15, x1 = cx + Math.cos(a) * r1 - 5, y1 = cy + Math.sin(a) * r1 * 1.15 + 4;
+    const c = ['#4a2a12', '#5e3818', '#7a4a20', '#3a200c', '#9a6630', '#6a3e1a'][i % 6];
+    mane += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} Q${((x0 + x1) / 2 + rand(-4, 4)).toFixed(1)} ${((y0 + y1) / 2 + rand(-4, 4)).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${c}" stroke-width="${rand(2, 4.5).toFixed(1)}" stroke-linecap="round" fill="none"/>`;
+  }
+  const maneIn = furStrokes([[222, 74, 30, 40, 160, 120, 10, '#7a4a20', 2.2, 0.8], [222, 74, 28, 38, 90, 100, 9, '#a8743a', 1.6, 0.6]]);
+  return `<svg class="sc-svg" viewBox="0 0 300 165" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${coatD}"/><stop offset=".35" stop-color="${coat}"/><stop offset=".8" stop-color="${belly}"/><stop offset="1" stop-color="#d4ab6c"/></linearGradient>
+      <radialGradient id="${id}m" cx=".3" cy=".4"><stop offset="0" stop-color="#e0b070" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id}sh"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+      <clipPath id="${id}c"><path d="${body}"/></clipPath>
+      <clipPath id="${id}mc"><path d="${maneBase}"/></clipPath>
+      <radialGradient id="${id}mn" cx=".6" cy=".35" r=".7"><stop offset="0" stop-color="#8a5626"/><stop offset=".6" stop-color="#5a3416"/><stop offset="1" stop-color="#341c0a"/></radialGradient>
+    </defs>
+    <ellipse class="rr-shadow" style="transform-origin:150px 160px" cx="150" cy="160" rx="115" ry="6" fill="url(#${id}sh)"/>
+    <g class="rr-body" style="transform-origin:150px 140px"><g class="rr-spine" style="transform-origin:140px 90px">
+      ${legs(true)}
+      <g class="rr-tail" style="transform-origin:56px 74px"><path d="M56 74 C36 66 22 72 12 60" stroke="${coat}" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="10" cy="58" rx="7" ry="5" fill="#3a200c" transform="rotate(-30 10 58)"/></g>
+      <path d="${body}" fill="url(#${id})"/>
+      <g clip-path="url(#${id}c)">
+        <ellipse cx="90" cy="82" rx="26" ry="20" fill="url(#${id}m)"/><ellipse cx="180" cy="86" rx="24" ry="22" fill="url(#${id}m)"/>
+        ${furStrokes([[130, 74, 70, 16, 90, 178, 6, '#a87436', 1, 0.45], [130, 108, 70, 10, 50, 175, 5, '#f2d6a2', 1, 0.4]])}
+        <path d="M60 66 C90 56 140 54 170 58" stroke="#3aa0ff" stroke-width="2.6" fill="none" opacity=".7"/>
+      </g>
+      ${mane}
+      <path d="${maneBase}" fill="url(#${id}mn)"/>
+      <g clip-path="url(#${id}mc)">${maneIn}</g>
+      <path d="M214 50 C226 42 244 46 252 58 C258 66 262 74 262 80 C262 88 256 92 248 92 C240 98 228 96 222 88 C214 80 210 62 214 50 Z" fill="${coat}"/>
+      <path d="M244 70 C252 70 262 74 262 82 C262 88 256 92 248 92 C242 92 238 86 240 78 Z" fill="${belly}"/>
+      <path d="M256 74 C260 72 264 74 263 78 C261 80 257 80 255 78 Z" fill="#3a2418"/>
+      <path d="M258 80 L258 85 M252 88 C255 90 259 90 261 88" stroke="#3a2418" stroke-width="1.3" fill="none"/>
+      <path d="M232 60 C236 57 242 57 245 60" stroke="#3a2418" stroke-width="2" fill="none"/>
+      <ellipse cx="240" cy="63" rx="3" ry="2" fill="#d99a24"/><circle cx="240.6" cy="63" r="1.1" fill="#111"/>
+      <path d="M220 46 C218 40 222 36 228 38 C228 42 226 46 222 48 Z" fill="${coatD}"/>
+      <path d="M216 52 C226 44 240 44 250 54" stroke="#3aa0ff" stroke-width="1.8" fill="none" opacity=".6"/>
+      ${legs(false)}
+    </g></g>
+  </svg>`;
+}
+
+// Ravens: glossy black raven with a purple-blue sheen, fingered wingtips, shaggy throat and wedge tail.
+function ravenSvg() {
+  const id = 'rv' + ++uid;
+  const primary = (x, y, a, len, w, c) => `<path d="M0 ${-w} C${len * 0.55} ${-w * 1.1} ${len * 0.92} ${-w * 0.5} ${len} 0 C${len * 0.92} ${w * 0.4} ${len * 0.55} ${w} 0 ${w} Z" transform="translate(${x} ${y}) rotate(${a})" fill="${c}" stroke="#05040a" stroke-width=".8"/><path d="M2 0 L${len * 0.9} 0" transform="translate(${x} ${y}) rotate(${a})" stroke="#4b3d78" stroke-width=".7" opacity=".7"/>`;
+  const wing = (far) => {
+    const a = far ? '#0c0a14' : '#15111f', b = far ? '#100c1a' : '#1d1730', sheen = far ? '#2a2248' : '#3c2f6e';
+    let hand = '', arm = '';
+    for (let i = 0; i < 7; i++) hand += primary(118, 30, 214 + i * 7, 74 - i * 2, 6, i % 2 ? a : b);
+    for (let i = 0; i < 8; i++) { const t = i / 7; arm += primary(124 + t * 34, 34 + t * 54, 166 - t * 10, 48 - t * 10, 7.5, i % 2 ? b : a); }
+    arm += `<path d="M162 92 C148 66 130 42 114 30 C110 36 112 42 118 46 C134 60 146 76 154 96 Z" fill="${b}"/>`;
+    arm += `<path d="M156 86 C146 66 132 48 118 38" stroke="${sheen}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`;
+    arm += furStrokes([[138, 60, 16, 22, 40, 225, 7, sheen, 1, 0.6]]);
+    return `<g class="rv-arm ${far ? 'far' : ''}" style="transform-origin:160px 94px">${arm}<g class="rv-hand ${far ? 'far' : ''}" style="transform-origin:118px 36px">${hand}</g></g>`;
+  };
+  return `<svg class="sc-svg" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3a2d66"/><stop offset=".3" stop-color="#1a1430"/><stop offset=".7" stop-color="#0b0912"/><stop offset="1" stop-color="#1c2240"/></linearGradient>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1530"/><stop offset=".6" stop-color="#2a2a3a"/><stop offset="1" stop-color="#0a0a10"/></linearGradient>
+    </defs>
+    ${wing(true)}
+    ${[[-10, 64], [-4, 70], [2, 72], [8, 70], [14, 64]].map(([a, l]) => primary(96, 108, 180 + a, l, 7, '#120e1e')).join('')}
+    <path d="M90 108 C108 90 150 84 186 90 C204 94 210 106 200 114 C176 126 124 128 90 116 Z" fill="url(#${id})"/>
+    ${furStrokes([[150, 104, 46, 10, 60, 182, 6, '#4b3d82', 1, 0.5], [150, 116, 40, 6, 30, 178, 5, '#2b3360', 1, 0.5]])}
+    <path d="M196 116 C188 126 180 132 172 134 C178 126 182 120 184 114 Z" fill="#0d0a16"/>
+    ${furStrokes([[190, 120, 10, 8, 26, 115, 7, '#241c3c', 1.3, 0.9]])}
+    <path d="M182 100 C182 82 196 70 212 72 C222 73 228 78 230 86 L228 102 C216 112 196 112 182 104 Z" fill="url(#${id})"/>
+    <path d="M226 80 C240 80 256 86 262 94 C252 96 242 98 230 100 Z" fill="url(#${id}b)" stroke="#05040a" stroke-width="1"/>
+    <path d="M230 100 C240 99 250 97 258 95" stroke="#05040a" stroke-width="1.2"/>
+    <path d="M226 82 C232 80 238 82 240 86" stroke="#2a2440" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="216" cy="84" r="2.8" fill="#0a0812"/><circle cx="216.8" cy="83.2" r="1" fill="#d8d0ff"/>
+    <path d="M192 78 C204 70 218 70 228 78" stroke="#8a72ff" stroke-width="2" fill="none" opacity=".75"/>
+    <path d="M100 96 C126 86 160 84 184 88" stroke="#8a72ff" stroke-width="1.8" fill="none" opacity=".6"/>
+    <path d="M150 118 L146 130 L140 134 M154 118 L152 132 L148 136" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    ${wing(false)}
+  </svg>`;
+}
+
+function stampedeReal(fx, m) {
+  fx.classList.add('scene-shake');
+  const layer = el(fx, 'scene-layer');
+  const herd = [
+    // [size, top (vh), delay (s), duration (s), near?]
+    [0.55, 46, 0.05, 1.95, 0], [0.62, 50, 0.38, 1.9, 0], [0.58, 44, 0.62, 2.0, 0],
+    [0.95, 56, 0.0, 1.65, 1], [1.12, 63, 0.3, 1.6, 1], [0.9, 54, 0.55, 1.7, 1],
+  ];
+  herd.forEach(([s, top, delay, d, near], i) => {
+    const b = el(layer, 'rr-run' + (near ? '' : ' far'), bisonSvg(near));
+    b.style.cssText += `--s:${s};--d:${d}s;--delay:${delay}s;--g:.44s;--phase:${-(i * 0.13).toFixed(2)}s;top:${top}vh;z-index:${near ? 3 : 1}`;
+    trail(layer, s, top, delay, d, near, 8);
+  });
+}
+
+function trail(layer, s, top, delay, d, near, n) {
+  for (let k = 0; k < n; k++) {
+    later((delay + (k / n) * d) * 1000, () => {
+      const pct = (k / n) * 185 - 45;
+      if (pct < -8 || pct > 100) return;
+      const sz = rand(11, 19) * s;
+      const p = el(layer, 'dust2');
+      p.style.cssText = `left:${pct}vw;top:calc(${top}vh + ${s * 17}vmin);width:${sz}vmin;height:${sz * 0.65}vmin;z-index:${near ? 2 : 0}`;
+      if (near) for (let j = 0; j < 3; j++) {
+        const c = el(layer, 'clod');
+        c.style.cssText = `left:${pct + 8 * s}vw;top:calc(${top}vh + ${s * 21}vmin);--dx:${rand(-6, -2)}vw;z-index:4`;
+      }
+    });
+  }
+}
+
+function lionReal(fx, m) {
+  const layer = el(fx, 'scene-layer');
+  const b = el(layer, 'rr-run', lionRealSvg());
+  b.style.cssText += `--s:1.35;--d:1.95s;--delay:.05s;--g:.4s;--phase:0s;top:50vh;z-index:3;filter:drop-shadow(0 0 1vmin rgba(0,118,182,.75))`;
+  trail(layer, 1.35, 50, 0.05, 1.95, true, 7);
+}
+
+function ravenReal(fx, m) {
+  const layer = el(fx, 'scene-layer');
+  for (let i = 0; i < 10; i++) later(i * 110, () => { const w = el(layer, 'rv-wind'); w.style.cssText = `left:${rand(-10, 60)}vw;top:${rand(14, 70)}vh;width:${rand(14, 26)}vw`; });
+  el(layer, 'rv-fly', ravenSvg());
+  for (let i = 0; i < 8; i++) later(500 + i * 130, () => {
+    const f = el(layer, 'feather', featherSvg('#15111f', '#4b3d82'));
+    f.style.cssText = `left:${15 + i * 8 + rand(-3, 3)}vw;top:${rand(30, 48)}vh;--dx:${rand(-8, 8)}vw;--r0:${rand(-60, 60)}deg`;
+  });
+}
+
 const HERD_BIG = [[0.60, 48, 0.00, 1.75, 0], [0.66, 52, 0.24, 1.70, 0], [0.62, 46, 0.42, 1.80, 0], [0.92, 58, 0.08, 1.55, 1], [1.05, 64, 0.32, 1.50, 1], [0.88, 56, 0.54, 1.55, 1], [1.18, 68, 0.64, 1.45, 1]];
 const SOLO = [[1.25, 52, 0.05, 1.9, 1]];
 const TRIO = [[0.75, 50, 0.3, 1.7, 0], [1.2, 58, 0.0, 1.8, 1], [0.85, 64, 0.55, 1.6, 1]];
@@ -902,12 +1155,12 @@ const fans_ = (code) => ({ run: (fx, m) => fansInStands(fx, m, FANS[code]), soun
 
 export const SCENES = {
   // birds flying across
-  PHI: bird_('eagle'), BAL: bird_('raven', 'caw'), ATL: bird_('falcon'), ARI: bird_('cardinal', 'chirp'), SEA: bird_('seahawk'),
+  PHI: bird_('eagle'), BAL: { run: ravenReal, sound: SOUNDS.caw }, ATL: bird_('falcon'), ARI: bird_('cardinal', 'chirp'), SEA: bird_('seahawk'),
   // animals running or stampeding
-  BUF: { run: stampede, sound: SOUNDS.stampede },
+  BUF: { run: stampedeReal, sound: SOUNDS.stampede },
   LAR: { run: (fx, m) => runners(fx, m, ramSvg, HERD_BIG.slice(1)), sound: SOUNDS.stampede },
   DEN: { run: (fx, m) => runners(fx, m, () => horseSvg(m.accent, m.secondary), TRIO), sound: SOUNDS.gallop },
-  DET: { run: (fx, m) => runners(fx, m, () => lionSvg(), SOLO, false), sound: SOUNDS.roar },
+  DET: { run: lionReal, sound: SOUNDS.roar },
   CHI: { run: (fx, m) => runners(fx, m, () => bearSvg(), SOLO), sound: SOUNDS.roar },
   // big cats
   CAR: { run: (fx, m) => catPounce(fx, m, { body: '#111111', stroke: '#0085CA', eye: '#7fd3ff' }), sound: SOUNDS.roar },
