@@ -175,7 +175,7 @@ let cssAdded = false;
 function addCss() {
   if (cssAdded) return;
   const s = document.createElement('style');
-  s.textContent = CSS + CSS_REAL;
+  s.textContent = CSS + CSS_REAL + CSS_OBJ;
   document.head.appendChild(s);
   cssAdded = true;
 }
@@ -1417,6 +1417,316 @@ function coltLeap(fx, m) {
   leapAcross(fx, m, horseRealSvg({ coat: ['#c8ccd2', '#e6e8ec', '#ffffff'], mane: ['#b0b6be', '#d8dce2', '#9aa2ac'], leg: '#e0e3e8', socks: '#e0e3e8', blaze: false }), 'rgba(0,44,95,.9)', 'leap colt', 99999);
 }
 
+// ---------- one-of-a-kind scenes (replacing cheerleaders and fans) ----------
+const CSS_OBJ = `
+.snowfx{position:absolute;inset:0;z-index:3}
+.flake{position:absolute;top:-4vh;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,.6) 60%,rgba(255,255,255,0));animation:flake var(--t) linear var(--w) forwards}
+@keyframes flake{to{transform:translate(var(--dx),110vh)}}
+.snowbank{position:absolute;left:-5vw;right:-5vw;bottom:0;height:16vh;background:linear-gradient(#f4f8fc,#cfdbe8);border-radius:50% 50% 0 0/30% 30% 0 0;transform:translateY(100%);animation:rise-io 2.8s ease forwards;z-index:2;box-shadow:0 -1vh 3vh rgba(255,255,255,.5)}
+@keyframes rise-io{0%{transform:translateY(100%)}15%,85%{transform:translateY(0)}100%{transform:translateY(100%)}}
+.ch-roll{position:absolute;left:0;bottom:7vh;width:min(36vw,44vh);transform:translateX(-45vw);animation:ch-roll 2.6s cubic-bezier(.35,.1,.6,1) .05s forwards;z-index:4;filter:drop-shadow(0 0 1.2vmin rgba(255,182,18,.8)) drop-shadow(0 2vmin 1.4vmin rgba(0,0,0,.45))}
+@keyframes ch-roll{0%{transform:translate(-45vw,0)}30%{transform:translate(10vw,-6vh)}40%{transform:translate(22vw,0)}52%{transform:translate(36vw,-3vh)}60%{transform:translate(46vw,0)}100%{transform:translate(130vw,0)}}
+.ch-spin{animation:ch-spin 2.6s linear .05s forwards}
+@keyframes ch-spin{to{transform:rotate(900deg)}}
+.spray{position:absolute;width:1.4vmin;height:1.4vmin;border-radius:50%;background:#fff;animation:spray .8s ease-out forwards}
+@keyframes spray{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.dsmoke{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(10,10,12,.92),rgba(20,20,24,.7) 45%,rgba(20,20,24,0) 72%);animation:dsmoke 2.7s ease-out forwards;z-index:2}
+@keyframes dsmoke{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.6);opacity:0}}
+.sword{position:absolute;top:56vh;width:min(58vw,100vh);z-index:5;filter:drop-shadow(0 0 1vmin rgba(165,172,175,.9))}
+.sword.l{left:2vw;transform-origin:2% 50%;animation:sw-l 2.7s cubic-bezier(.5,0,.3,1) .05s forwards}
+.sword.r{right:2vw;transform-origin:98% 50%;animation:sw-r 2.7s cubic-bezier(.5,0,.3,1) .05s forwards}
+.sword.r .sc-svg{transform:scaleX(-1)}
+@keyframes sw-l{0%{transform:translateX(-50vw) rotate(50deg);opacity:0}30%{transform:translateX(0) rotate(-24deg);opacity:1}34%{transform:rotate(-17deg)}40%,80%{transform:rotate(-20deg);opacity:1}100%{transform:rotate(-20deg);opacity:0}}
+@keyframes sw-r{0%{transform:translateX(50vw) rotate(-50deg);opacity:0}30%{transform:translateX(0) rotate(24deg);opacity:1}34%{transform:rotate(17deg)}40%,80%{transform:rotate(20deg);opacity:1}100%{transform:rotate(20deg);opacity:0}}
+.clash{position:absolute;left:50%;top:26vh;width:4vmin;height:4vmin;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,.7) 30%,rgba(200,220,255,0) 70%);transform:translate(-50%,-50%);animation:clash .6s ease-out forwards;z-index:6}
+@keyframes clash{to{width:70vmin;height:70vmin;opacity:0}}
+.fog{position:absolute;left:-30vw;width:160vw;height:22vh;border-radius:50%;background:radial-gradient(ellipse,rgba(230,235,240,.85),rgba(210,215,225,.45) 50%,rgba(200,205,215,0) 72%);animation:fog 2.8s ease-in-out forwards;z-index:5}
+@keyframes fog{0%{transform:translateX(0);opacity:0}20%{opacity:1}100%{transform:translateX(var(--dx));opacity:0}}
+.ls-sail{position:absolute;left:0;bottom:8vh;width:max(52vw,40vh);transform:translateX(-50vw);animation:ls-sail 2.8s cubic-bezier(.3,.3,.6,1) .05s forwards;z-index:4;filter:drop-shadow(0 0 1.2vmin rgba(255,198,47,.7))}
+@keyframes ls-sail{0%{transform:translateX(-50vw);opacity:.2}40%{transform:translateX(14vw);opacity:1}70%{transform:translateX(30vw)}100%{transform:translateX(120vw)}}
+.ls-rock{animation:ship-rock 1.1s ease-in-out infinite alternate}
+.oar{transform-box:view-box;animation:oar .7s ease-in-out infinite alternate}
+@keyframes oar{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+.cannon{position:absolute;left:4vw;bottom:4vh;width:min(36vw,48vh);z-index:5;transform:translateY(120%);animation:rise-io 2.8s ease forwards;filter:drop-shadow(0 1.6vmin 1.2vmin rgba(0,0,0,.5))}
+.cn-recoil{animation:cn-recoil .5s ease-out .55s 1}
+@keyframes cn-recoil{30%{transform:translate(-6%,3%)}100%{transform:translate(0,0)}}
+.muzzle{position:absolute;width:20vmin;height:20vmin;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ffe27a 25%,#ff8a1e 50%,rgba(255,60,0,0) 72%);transform:translate(-50%,-50%) scale(.2);animation:muzzle .45s ease-out forwards;z-index:6}
+@keyframes muzzle{40%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.shell{position:absolute;width:1.6vmin;height:1.6vmin;border-radius:50%;background:#fff;box-shadow:0 0 2vmin #fff;animation:shell .5s ease-out forwards;z-index:6}
+@keyframes shell{to{transform:translate(var(--dx),var(--dy));opacity:.3}}
+.fw{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:var(--c);box-shadow:0 0 1.4vmin var(--c);animation:fw 1.3s cubic-bezier(.1,.7,.4,1) forwards;z-index:6}
+@keyframes fw{0%{transform:translate(0,0) scale(1)}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 8vh)) scale(.4);opacity:0}}
+.boot{position:absolute;left:50%;top:0;width:min(52vw,70vh);transform:translate(-50%,-110%);animation:boot 2.7s cubic-bezier(.55,0,.4,1) .05s forwards;z-index:5;filter:drop-shadow(0 0 1.4vmin rgba(11,34,101,.9)) drop-shadow(0 3vmin 2vmin rgba(0,0,0,.6))}
+@keyframes boot{0%{transform:translate(-50%,-110%)}22%{transform:translate(-50%,-90%)}32%{transform:translate(-50%,8vh)}36%{transform:translate(-50%,6vh) scaleY(.96)}70%{transform:translate(-50%,8vh)}100%{transform:translate(-50%,-120%)}}
+.bshadow{position:absolute;left:50%;bottom:6vh;width:50vmin;height:9vmin;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),rgba(0,0,0,0) 70%);transform:translateX(-50%) scale(.2);animation:bshadow 2.7s ease .05s forwards;z-index:3}
+@keyframes bshadow{30%{transform:translateX(-50%) scale(1.1)}70%{transform:translateX(-50%) scale(1.1)}100%{transform:translateX(-50%) scale(.2);opacity:0}}
+.crack{position:absolute;left:50%;bottom:4vh;width:min(70vw,90vh);transform:translateX(-50%);opacity:0;animation:fade-io 1.8s ease .85s forwards;z-index:2}
+.bead{position:absolute;top:-30vh;width:var(--w);animation:bead var(--t) cubic-bezier(.4,0,.8,.8) var(--d) forwards;z-index:4;filter:drop-shadow(0 0 .8vmin rgba(255,215,100,.8))}
+@keyframes bead{0%{transform:translate(0,0) rotate(var(--r0))}100%{transform:translate(var(--dx),140vh) rotate(var(--r1))}}
+.heat{position:absolute;inset:0;background:radial-gradient(ellipse at 40% 90%,rgba(255,120,20,.55),rgba(255,80,0,.15) 45%,rgba(0,0,0,0) 70%);opacity:0;animation:fade-io 2.8s ease forwards;z-index:1}
+.ladle{position:absolute;left:12vw;top:2vh;width:min(26vw,34vh);transform-origin:70% 60%;transform:translateY(-120%) rotate(0);animation:ladle 2.8s ease .05s forwards;z-index:5;filter:drop-shadow(0 0 1.2vmin rgba(255,140,30,.8))}
+@keyframes ladle{0%{transform:translateY(-120%) rotate(0)}18%{transform:translateY(0) rotate(0)}32%,78%{transform:translateY(0) rotate(38deg)}100%{transform:translateY(-130%) rotate(0)}}
+.pour{position:absolute;left:calc(12vw + min(24vw,31vh));top:20vh;width:4.6vmin;height:0;border-radius:2vmin;background:linear-gradient(90deg,#ff6a00,#ffe27a 40%,#fff6c8 50%,#ffe27a 60%,#ff6a00);box-shadow:0 0 3vmin #ff8a1e,0 0 6vmin rgba(255,120,0,.7);animation:pour 2.8s ease .05s forwards;z-index:4}
+@keyframes pour{0%,30%{height:0;opacity:1}42%{height:66vh}78%{height:66vh;top:20vh;opacity:1}90%{height:0;top:86vh;opacity:1}100%{height:0;top:86vh;opacity:0}}
+.pool{position:absolute;left:calc(12vw + min(24vw,31vh) - 14vmin);bottom:6vh;width:32vmin;height:7vmin;border-radius:50%;background:radial-gradient(ellipse,#fff6c8,#ffb020 35%,#ff5a00 60%,rgba(255,60,0,0) 75%);transform:scale(0);animation:pool 2.8s ease .05s forwards;z-index:4}
+@keyframes pool{0%,38%{transform:scale(0)}55%,82%{transform:scale(1)}100%{transform:scale(.6);opacity:0}}
+.ember{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:#ffe27a;box-shadow:0 0 1vmin #ff8a1e;animation:ember var(--t) cubic-bezier(.2,.7,.5,1) forwards;z-index:6}
+@keyframes ember{0%{transform:translate(0,0)}60%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 14vh));opacity:0}}
+.rock{position:absolute;right:-4vw;bottom:-2vh;width:min(54vw,70vh);z-index:3;transform:translateY(110%);animation:rise-io 2.8s ease forwards}
+.pick{position:absolute;right:16vw;bottom:24vh;width:min(32vw,44vh);transform-origin:88% 88%;z-index:5;transform:rotate(-70deg);opacity:0;animation:pick 2.8s cubic-bezier(.6,0,.4,1) .05s forwards;filter:drop-shadow(0 0 1vmin rgba(179,153,93,.9)) drop-shadow(0 1.6vmin 1.2vmin rgba(0,0,0,.5))}
+@keyframes pick{0%{transform:rotate(-70deg);opacity:0}12%{opacity:1}26%{transform:rotate(-70deg)}36%{transform:rotate(12deg)}50%{transform:rotate(-60deg)}62%{transform:rotate(12deg)}88%{transform:rotate(10deg);opacity:1}100%{transform:rotate(10deg);opacity:0}}
+.nugget{position:absolute;width:var(--z);animation:nugget 1.2s cubic-bezier(.2,.7,.5,1) forwards;z-index:6;filter:drop-shadow(0 0 1.4vmin rgba(255,210,80,.95))}
+@keyframes nugget{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.gauntlet{position:absolute;left:-6vw;bottom:-4vh;width:min(44vw,60vh);transform-origin:10% 95%;transform:translate(-60%,30%) rotate(30deg);animation:gauntlet 2.8s cubic-bezier(.5,0,.3,1) .05s forwards;z-index:5;filter:drop-shadow(0 0 1.4vmin rgba(75,146,219,.9))}
+@keyframes gauntlet{0%{transform:translate(-60%,30%) rotate(30deg)}28%{transform:translate(0,0) rotate(28deg)}40%{transform:translate(0,0) rotate(-26deg)}70%{transform:translate(0,0) rotate(-30deg)}100%{transform:translate(-70%,40%) rotate(10deg)}}
+.fireball{position:absolute;left:22vw;top:44vh;width:16vmin;height:16vmin;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,#ffe27a 25%,#ff8a1e 50%,#c8102e 70%,rgba(200,16,46,0) 74%);box-shadow:0 0 6vmin #ff6a00;transform:scale(.2);opacity:0;animation:fireball 1.6s cubic-bezier(.4,0,.7,1) 1.05s forwards;z-index:6}
+@keyframes fireball{0%{transform:translate(0,0) scale(.3);opacity:1}60%{transform:translate(48vw,-14vh) scale(1.3);opacity:1}80%{transform:translate(60vw,-6vh) scale(3.4);opacity:.8}100%{transform:translate(64vw,-4vh) scale(5);opacity:0}}
+.flame{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle,#ffe27a,#ff6a00 50%,rgba(200,16,46,0) 72%);animation:flame .7s ease-out forwards;z-index:5}
+@keyframes flame{to{transform:translate(-4vw,-3vh) scale(.2);opacity:0}}
+.night{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,10,.25),rgba(0,0,10,.75));opacity:0;animation:fade-io 2.9s ease forwards;z-index:1}
+.heli{position:absolute;left:0;top:6vh;width:min(48vw,62vh);transform:translateX(-45vw);animation:heli 2.8s cubic-bezier(.3,.2,.6,1) .05s forwards;z-index:5;filter:drop-shadow(0 0 1.2vmin rgba(255,182,18,.7))}
+@keyframes heli{0%{transform:translateX(-45vw) rotate(6deg)}45%{transform:translateX(30vw) rotate(4deg)}65%{transform:translateX(38vw) rotate(-2deg)}100%{transform:translateX(125vw) rotate(8deg)}}
+.rotor{transform-box:view-box;transform-origin:150px 22px;animation:rotor .09s linear infinite}
+@keyframes rotor{0%{transform:scaleX(1)}50%{transform:scaleX(.15)}100%{transform:scaleX(1)}}
+.trotor{transform-box:view-box;transform-origin:30px 56px;animation:trotor .07s linear infinite}
+@keyframes trotor{to{transform:rotate(360deg)}}
+.beam{position:absolute;left:50%;top:14vh;width:60vmin;height:90vh;transform-origin:50% 0;background:linear-gradient(rgba(255,250,220,.75),rgba(255,250,220,.08));clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(.6vmin);opacity:0;animation:beam 2.8s ease .05s forwards;z-index:4}
+@keyframes beam{0%{opacity:0;transform:translateX(-90vw) rotate(30deg)}35%{opacity:1;transform:translateX(-30vw) rotate(18deg)}65%{opacity:1;transform:translateX(-10vw) rotate(-24deg)}100%{opacity:0;transform:translateX(40vw) rotate(-10deg)}}
+`;
+
+function cheeseWheelSvg() {
+  const id = 'cz' + ++uid;
+  let holes = '';
+  for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 20 + (i % 4) * 14; holes += `<ellipse cx="${(100 + Math.cos(a) * r).toFixed(1)}" cy="${(100 + Math.sin(a) * r).toFixed(1)}" rx="${(5 + (i % 3) * 2.5).toFixed(1)}" ry="${(4 + (i % 3) * 2).toFixed(1)}" fill="url(#${id}h)"/>`; }
+  return `<svg class="sc-svg" viewBox="0 0 200 200"><defs>
+    <radialGradient id="${id}" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".7" stop-color="#ffc83a"/><stop offset="1" stop-color="#e09a10"/></radialGradient>
+    <radialGradient id="${id}h" cx=".6" cy=".6"><stop offset="0" stop-color="#f0b020"/><stop offset="1" stop-color="#b87a08"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="96" fill="#c27a10"/><circle cx="100" cy="100" r="88" fill="url(#${id})"/>${holes}
+    <path d="M100 100 L188 80 A88 88 0 0 1 176 146 Z" fill="#f6d36a" stroke="#c27a10" stroke-width="2"/>
+    <circle cx="100" cy="100" r="88" fill="none" stroke="#fff3c4" stroke-width="2" opacity=".5"/></svg>`;
+}
+function snowScene(layer) {
+  const s = el(layer, 'snowfx');
+  for (let i = 0; i < 70; i++) { const f = el(s, 'flake'); f.style.cssText = `left:${rand(-5, 105)}vw;--z:${rand(0.6, 1.8)}vmin;--t:${rand(1.6, 3)}s;--w:${rand(0, 1.2)}s;--dx:${rand(-12, 6)}vw`; }
+}
+function cheeseRoll(fx, m) {
+  const layer = el(fx, 'scene-layer');
+  snowScene(layer); el(layer, 'snowbank');
+  el(layer, 'ch-roll', `<div class="ch-spin">${cheeseWheelSvg()}</div>`);
+  [0.4, 0.62, 0.8, 1.05, 1.3].forEach((t) => later(t * 1000, () => {
+    const x = -45 + (t / 2.6) * 175 + 14;
+    for (let i = 0; i < 10; i++) { const p = el(layer, 'spray'); p.style.cssText = `left:${x}vw;bottom:8vh;z-index:5;--dx:${rand(-10, -2)}vw;--dy:${rand(-14, -4)}vh`; }
+  }));
+}
+
+function swordSvg() {
+  const id = 'sd' + ++uid;
+  return `<svg class="sc-svg" viewBox="0 0 300 40"><defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".45" stop-color="#c0c6cc"/><stop offset=".55" stop-color="#7a828a"/><stop offset="1" stop-color="#d8dde2"/></linearGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e0c8"/><stop offset=".5" stop-color="#9a8a5a"/><stop offset="1" stop-color="#5a4a2a"/></linearGradient></defs>
+    <rect x="4" y="15" width="40" height="10" rx="4" fill="#2a1a10"/>${Array.from({ length: 7 }, (_, i) => `<path d="M${8 + i * 5} 15 L${11 + i * 5} 25" stroke="#4a3020" stroke-width="1.6"/>`).join('')}
+    <circle cx="4" cy="20" r="6" fill="url(#${id}g)"/>
+    <rect x="44" y="4" width="8" height="32" rx="3" fill="url(#${id}g)"/>
+    <path d="M52 14 L280 17 L298 20 L280 23 L52 26 Z" fill="url(#${id})" stroke="#5a626a" stroke-width=".8"/>
+    <path d="M56 20 L270 20" stroke="#8a929a" stroke-width="1.2"/></svg>`;
+}
+function swordClash(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  for (let i = 0; i < 14; i++) later(i * 60, () => { const s = el(layer, 'dsmoke'); const z = rand(30, 60); s.style.cssText = `left:${rand(10, 90)}vw;top:${rand(20, 80)}vh;width:${z}vmin;height:${z}vmin;--dx:${rand(-10, 10)}vw;--dy:${rand(-10, 4)}vh`; });
+  el(layer, 'sword l', swordSvg()); el(layer, 'sword r', swordSvg());
+  later(880, () => {
+    el(layer, 'clash');
+    for (let i = 0; i < 26; i++) { const s = el(layer, 'spark'); const a = rand(0, Math.PI * 2), d = rand(8, 30); s.style.cssText = `left:50vw;top:26vh;z-index:7;--c:${pick(['#fff', '#ffe27a', '#A5ACAF'])};--dx:${Math.cos(a) * d}vmin;--dy:${Math.sin(a) * d}vmin`; }
+    fx.classList.add('scene-shake');
+    sfx && sfx.tone(2400, 0.5, 'triangle', 0.08, 0, 1800);
+  });
+}
+
+function longshipSvg() {
+  const id = 'lsh' + ++uid;
+  let shields = '', oars = '';
+  for (let i = 0; i < 9; i++) { const x = 70 + i * 18; shields += `<circle cx="${x}" cy="96" r="8" fill="${i % 2 ? '#FFC62F' : '#4F2683'}" stroke="#2a1a0a" stroke-width="1.4"/><circle cx="${x}" cy="96" r="2.4" fill="#c0c0c0"/>`; oars += `<g class="oar" style="transform-origin:${x}px 104px;animation-delay:${-i * 0.04}s"><path d="M${x} 104 L${x - 18} 140" stroke="#6a4a2a" stroke-width="2.4"/><path d="M${x - 18} 140 L${x - 22} 150" stroke="#8a6a3a" stroke-width="5" stroke-linecap="round"/></g>`; }
+  let stripes = '';
+  for (let i = 0; i < 6; i++) stripes += `<rect x="${100 + i * 15}" y="14" width="15" height="70" fill="${i % 2 ? '#FFC62F' : '#4F2683'}"/>`;
+  return `<svg class="sc-svg" viewBox="0 0 300 160"><defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2a"/><stop offset="1" stop-color="#3a220e"/></linearGradient>
+    <clipPath id="${id}c"><path d="M100 14 C130 10 160 10 190 14 L196 84 L94 84 Z"/></clipPath></defs>
+    ${oars}
+    <rect x="143" y="4" width="4" height="96" fill="#4a3018"/>
+    <g clip-path="url(#${id}c)">${stripes}<path d="M100 14 L196 84" stroke="#000" opacity=".12" stroke-width="30"/></g>
+    <path d="M100 14 C130 10 160 10 190 14 L196 84 L94 84 Z" fill="none" stroke="#2a1a0a" stroke-width="1.4"/>
+    <path d="M30 70 C40 96 60 112 100 116 L210 116 C246 112 264 98 274 72 C266 92 250 100 220 102 L80 102 C56 100 40 90 30 70 Z" fill="url(#${id})" stroke="#1a0e04" stroke-width="1.6"/>
+    ${[0, 1, 2].map((k) => `<path d="M${44 + k * 4} ${84 + k * 6} C70 ${100 + k * 4} 120 ${104 + k * 3} 210 ${104 + k * 3} C244 ${102 + k * 3} 258 ${94 + k * 4} ${264 - k * 4} ${84 + k * 5}" stroke="#2a1608" stroke-width="1.2" fill="none" opacity=".7"/>`).join('')}
+    ${shields}
+    <path d="M274 72 C282 56 284 40 276 28 C272 22 280 16 288 20 C296 24 296 34 290 38 C286 34 282 34 282 40 C286 52 284 64 274 80 Z" fill="url(#${id})" stroke="#1a0e04" stroke-width="1.4"/>
+    <circle cx="287" cy="25" r="1.6" fill="#FFC62F"/>
+    <path d="M30 70 C24 56 22 44 28 36 C30 46 32 56 38 66 Z" fill="url(#${id})" stroke="#1a0e04" stroke-width="1.2"/></svg>`;
+}
+function longship(fx, m) {
+  const layer = el(fx, 'scene-layer');
+  const water = el(layer, 'water'); water.style.zIndex = 6;
+  el(water, 'wave back', waveSvg('#3a4a62', '#141c2a')); el(water, 'wave', waveSvg('#4a5a74', '#1a2436'));
+  el(layer, 'ls-sail', `<div class="ls-rock">${longshipSvg()}</div>`);
+  for (let i = 0; i < 5; i++) { const f = el(layer, 'fog'); f.style.cssText = `top:${30 + i * 11}vh;--dx:${rand(20, 40)}vw;animation-delay:${i * 0.08}s`; }
+}
+
+function cannonSvg() {
+  const id = 'cn' + ++uid;
+  return `<svg class="sc-svg" viewBox="0 0 260 160"><defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b46a"/><stop offset=".4" stop-color="#b07a2a"/><stop offset="1" stop-color="#5a3a10"/></linearGradient></defs>
+    <g class="cn-recoil"><g transform="rotate(-28 100 100)">
+      <path d="M40 82 C40 74 50 70 60 70 L230 78 L234 76 L240 76 L240 104 L234 104 L230 102 L60 110 C50 110 40 106 40 98 Z" fill="url(#${id})" stroke="#3a240a" stroke-width="1.6"/>
+      <rect x="100" y="72" width="8" height="36" fill="#8a5a1a"/><rect x="170" y="75" width="6" height="30" fill="#8a5a1a"/>
+      <circle cx="36" cy="90" r="8" fill="url(#${id})"/></g></g>
+    <path d="M50 150 L70 96 L150 96 L176 150 Z" fill="#5a3a1e" stroke="#2a1a0a" stroke-width="1.6"/>
+    <circle cx="74" cy="138" r="20" fill="#3a2410" stroke="#1a0e04" stroke-width="2"/><circle cx="74" cy="138" r="5" fill="#8a8a8a"/>
+    <circle cx="154" cy="138" r="20" fill="#3a2410" stroke="#1a0e04" stroke-width="2"/><circle cx="154" cy="138" r="5" fill="#8a8a8a"/>
+    ${[0, 1, 2, 3].map((k) => `<path d="M74 138 L${74 + Math.cos(k * 0.785) * 18} ${138 + Math.sin(k * 0.785) * 18} M74 138 L${74 - Math.cos(k * 0.785) * 18} ${138 - Math.sin(k * 0.785) * 18}" stroke="#1a0e04" stroke-width="2"/>`).join('')}</svg>`;
+}
+function cannonFireworks(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  const c = el(layer, 'cannon', cannonSvg());
+  later(600, () => {
+    const r = c.getBoundingClientRect();
+    const mx = ((r.left + r.width * 0.86) / innerWidth) * 100, my = ((r.top + r.height * 0.06) / innerHeight) * 100;
+    const mz = el(layer, 'muzzle'); mz.style.cssText = `left:${mx}vw;top:${my}vh`;
+    for (let i = 0; i < 8; i++) { const p = el(layer, 'smoke'); p.style.cssText = `left:${mx + rand(-2, 2)}vw;top:${my + rand(-2, 2)}vh;z-index:6`; }
+    const sh = el(layer, 'shell'); sh.style.cssText = `left:${mx}vw;top:${my}vh;--dx:${40 - mx}vw;--dy:${-my + 22}vh`;
+    fx.classList.add('scene-shake');
+    sfx && sfx.boom(0, 0.3);
+  });
+  [[52, 22, 1050], [72, 30, 1350], [34, 26, 1600], [62, 16, 1900], [44, 34, 2150]].forEach(([x, y, t], k) => later(t, () => {
+    const cols = [['#C8102E', '#fff'], ['#fff', '#2a5ad8'], ['#2a5ad8', '#C8102E']][k % 3];
+    for (let i = 0; i < 34; i++) { const a = (i / 34) * Math.PI * 2, d = rand(12, 22); const p = el(layer, 'fw'); p.style.cssText = `left:${x}vw;top:${y}vh;--z:${rand(0.8, 1.4)}vmin;--c:${cols[i % 2]};--dx:${Math.cos(a) * d}vmin;--dy:${Math.sin(a) * d}vmin`; }
+    sfx && sfx.noise(0.25, 0.08, 0, 3000);
+  }));
+}
+
+function bootSvg() {
+  const id = 'bt' + ++uid;
+  return `<svg class="sc-svg" viewBox="0 0 260 300"><defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2414"/><stop offset=".4" stop-color="#6a4224"/><stop offset=".7" stop-color="#8a5a32"/><stop offset="1" stop-color="#4a2c16"/></linearGradient></defs>
+    <path d="M70 0 L170 0 L176 170 C200 180 236 196 248 222 C254 236 252 252 240 256 L40 256 C30 256 26 246 28 230 L56 170 Z" fill="url(#${id})" stroke="#1a0e06" stroke-width="2.4"/>
+    <path d="M60 162 C100 172 150 172 178 162" stroke="#2a180a" stroke-width="3" fill="none"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M92 ${30 + i * 18} L150 ${40 + i * 18} M150 ${30 + i * 18} L92 ${40 + i * 18}" stroke="#e8dcc0" stroke-width="2.4"/>`).join('')}
+    <path d="M28 240 L250 240 L248 256 C246 266 236 270 220 270 L44 270 C32 270 26 262 28 250 Z" fill="#1a120c"/>
+    ${Array.from({ length: 10 }, (_, i) => `<rect x="${36 + i * 21}" y="270" width="12" height="10" fill="#120c08"/>`).join('')}
+    <path d="M110 190 C140 186 190 196 220 216" stroke="#a8784a" stroke-width="3" fill="none" opacity=".6"/>
+    <rect x="66" y="0" width="108" height="14" fill="#0B2265"/><rect x="66" y="14" width="108" height="5" fill="#A71930"/></svg>`;
+}
+function crackSvg() {
+  return `<svg class="sc-svg" viewBox="0 0 400 60"><path d="M200 30 L160 22 L120 34 L70 26 L20 40 M200 30 L240 20 L290 36 L340 24 L390 38 M160 22 L150 4 M240 20 L256 6 M120 34 L110 52 M290 36 L300 54" stroke="#111" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>`;
+}
+function bootStomp(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  el(layer, 'bshadow'); el(layer, 'crack', crackSvg()); el(layer, 'boot', bootSvg());
+  later(920, () => {
+    fx.classList.add('scene-shake');
+    for (let i = 0; i < 12; i++) { const d = el(layer, 'dust2'); const z = rand(14, 24); d.style.cssText = `left:${50 + rand(-28, 24)}vw;top:${rand(74, 84)}vh;width:${z}vmin;height:${z * 0.6}vmin;z-index:4`; }
+    sfx && sfx.boom(0, 0.35);
+  });
+}
+
+function beadsSvg(c) {
+  let s = '';
+  for (let i = 0; i < 30; i++) { const t = i / 29, a = t * Math.PI * 1.7; const x = 50 + Math.sin(a) * 34, y = 6 + t * 150; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="url(#bd${c})"/>`; }
+  return `<svg class="sc-svg" viewBox="0 0 100 170"><defs><radialGradient id="bd${c}" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${['#ffe9a0', '#9a9a9a', '#f4f4f4'][c]}"/><stop offset="1" stop-color="${['#a8801e', '#101010', '#a0a0a0'][c]}"/></radialGradient></defs>${s}</svg>`;
+}
+function beadsRain(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  for (let i = 0; i < 26; i++) later(rand(0, 1400), () => {
+    const b = el(layer, 'bead', beadsSvg(i % 5 === 0 ? 1 : i % 7 === 0 ? 2 : 0));
+    b.style.cssText = `left:${rand(0, 95)}vw;--w:${rand(13, 22)}vmin;--t:${rand(1.4, 2.2)}s;--d:0s;--dx:${rand(-8, 8)}vw;--r0:${rand(-40, 40)}deg;--r1:${rand(-200, 200)}deg`;
+  });
+  for (let i = 0; i < 10; i++) later(300 + i * 150, () => sfx && sfx.tone(rand(2000, 3200), 0.05, 'triangle', 0.03, 0, 2600));
+}
+
+function ladleSvg() {
+  return `<svg class="sc-svg" viewBox="0 0 200 160"><defs><linearGradient id="ld${uid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2a2e"/><stop offset=".5" stop-color="#6a6a72"/><stop offset="1" stop-color="#1a1a1e"/></linearGradient></defs>
+    <path d="M60 30 L190 30 L176 140 C170 152 80 152 74 140 Z" fill="url(#ld${uid})" stroke="#0a0a0c" stroke-width="2"/>
+    <ellipse cx="125" cy="30" rx="65" ry="10" fill="#3a3a40" stroke="#0a0a0c" stroke-width="2"/><ellipse cx="125" cy="31" rx="58" ry="7" fill="#ffb020"/><ellipse cx="125" cy="31" rx="40" ry="4" fill="#fff3c0"/>
+    <path d="M190 30 L200 24 L198 36 Z" fill="#4a4a50"/>
+    <path d="M60 80 L0 70 L0 86 L60 96 Z" fill="#3a3a40" stroke="#0a0a0c" stroke-width="1.6"/></svg>`;
+}
+function steelPour(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  el(layer, 'heat'); el(layer, 'ladle', ladleSvg()); el(layer, 'pour'); el(layer, 'pool');
+  for (let i = 0; i < 40; i++) later(1150 + rand(0, 1100), () => {
+    const e = el(layer, 'ember'); const a = -Math.PI / 2 + rand(-1.2, 1.2), d = rand(10, 34);
+    e.style.cssText = `left:calc(12vw + min(24vw,31vh) + 2vmin);top:86vh;--z:${rand(0.5, 1.2)}vmin;--t:${rand(0.7, 1.3)}s;--dx:${Math.cos(a) * d}vmin;--dy:${Math.sin(a) * d}vmin`;
+  });
+  sfx && sfx.noise(1.6, 0.06, 1.1, 1800);
+}
+
+function pickSvg() {
+  return `<svg class="sc-svg" viewBox="0 0 200 200"><defs><linearGradient id="pk${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ecf0"/><stop offset=".5" stop-color="#8a9298"/><stop offset="1" stop-color="#4a5258"/></linearGradient></defs>
+    <path d="M176 176 L40 40" stroke="#7a4a22" stroke-width="10" stroke-linecap="round"/><path d="M176 176 L40 40" stroke="#a86a32" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+    <path d="M6 70 C20 40 40 22 70 8 L76 16 C50 30 34 46 22 74 Z" fill="url(#pk${uid})" stroke="#2a3036" stroke-width="1.6"/>
+    <path d="M32 46 L52 26 L60 34 L40 54 Z" fill="#5a6268" stroke="#2a3036" stroke-width="1.4"/></svg>`;
+}
+function rockSvg() {
+  const id = 'rk' + ++uid;
+  let veins = '';
+  for (let i = 0; i < 9; i++) veins += `<path d="M${40 + i * 30} ${60 + (i % 3) * 30} l${rand(10, 24).toFixed(0)} ${rand(-8, 8).toFixed(0)} l${rand(6, 14).toFixed(0)} ${rand(4, 12).toFixed(0)}" stroke="#ffd24a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  return `<svg class="sc-svg" viewBox="0 0 320 200"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a6460"/><stop offset=".5" stop-color="#3e3a36"/><stop offset="1" stop-color="#1e1c1a"/></linearGradient></defs>
+    <path d="M0 200 L10 110 L50 70 L90 80 L120 40 L170 30 L210 60 L260 50 L300 90 L320 200 Z" fill="url(#${id})" stroke="#141210" stroke-width="2"/>
+    <path d="M50 70 L80 130 L120 40 M170 30 L190 120 L260 50 M80 130 L190 120" stroke="#141210" stroke-width="1.4" fill="none" opacity=".6"/>${veins}</svg>`;
+}
+function nuggetSvg() { return `<svg class="sc-svg" viewBox="0 0 40 34"><path d="M6 20 L12 6 L26 3 L37 14 L32 28 L14 31 Z" fill="#f6c83a" stroke="#a8801e" stroke-width="1.6"/><path d="M12 8 L22 6 L18 16 Z" fill="#fff3b0" opacity=".85"/></svg>`; }
+function pickGold(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  el(layer, 'rock', rockSvg()); el(layer, 'pick', pickSvg());
+  [1050, 1780].forEach((t) => later(t, () => {
+    const x = 66, y = 70;
+    for (let i = 0; i < 14; i++) { const s = el(layer, 'spark'); const a = -Math.PI / 2 + rand(-1.4, 1.4), d = rand(8, 22); s.style.cssText = `left:${x}vw;top:${y}vh;z-index:7;--c:${pick(['#fff', '#ffe27a'])};--dx:${Math.cos(a) * d}vmin;--dy:${Math.sin(a) * d}vmin`; }
+    for (let i = 0; i < 7; i++) { const n = el(layer, 'nugget', nuggetSvg()); const a = -Math.PI / 2 + rand(-1.1, 0.6), d = rand(16, 36); n.style.cssText = `left:${x}vw;top:${y}vh;--z:${rand(3, 6)}vmin;--dx:${Math.cos(a) * d}vmin;--dy:${Math.sin(a) * d}vmin;--r:${rand(-200, 200)}deg`; }
+    fx.classList.add('scene-shake');
+    sfx && sfx.tone(1800, 0.3, 'triangle', 0.07, 0, 1400);
+  }));
+}
+
+function gauntletSvg() {
+  const id = 'gt' + ++uid;
+  return `<svg class="sc-svg" viewBox="0 0 300 200"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef4"/><stop offset=".45" stop-color="#8a96a2"/><stop offset="1" stop-color="#3a4450"/></linearGradient></defs>
+    <path d="M0 150 L170 100 L182 140 L10 196 Z" fill="url(#${id})" stroke="#1a2028" stroke-width="2"/>
+    ${[0, 1, 2, 3].map((k) => `<path d="M${30 + k * 38} ${142 - k * 11} L${40 + k * 38} ${182 - k * 11}" stroke="#1a2028" stroke-width="1.6"/>`).join('')}
+    <path d="M60 130 L140 106" stroke="#4B92DB" stroke-width="4"/><path d="M70 160 L150 136" stroke="#C8102E" stroke-width="3"/>
+    <path d="M166 90 C190 74 222 74 240 88 C256 100 258 124 244 138 C228 152 196 154 180 142 Z" fill="url(#${id})" stroke="#1a2028" stroke-width="2"/>
+    ${[0, 1, 2, 3].map((k) => `<path d="M${222 + k * 4} ${80 + k * 14} C${248 + k * 2} ${78 + k * 14} ${262} ${88 + k * 14} ${256 - k * 2} ${100 + k * 14}" stroke="#1a2028" stroke-width="1.6" fill="none"/>`).join('')}
+    <path d="M180 98 C176 86 188 78 198 84" stroke="#1a2028" stroke-width="1.6" fill="none"/></svg>`;
+}
+function titanThrow(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  el(layer, 'gauntlet', gauntletSvg());
+  const fb = el(layer, 'fireball');
+  for (let i = 0; i < 18; i++) later(1100 + i * 50, () => {
+    const r = fb.getBoundingClientRect();
+    const f = el(layer, 'flame'); const z = rand(6, 12);
+    f.style.cssText = `left:${((r.left + r.width / 2) / innerWidth) * 100 - 3}vw;top:${((r.top + r.height / 2) / innerHeight) * 100 - 3}vh;--z:${z}vmin`;
+  });
+  later(2050, () => { fx.classList.add('scene-shake'); sfx && sfx.boom(0, 0.3); });
+  sfx && sfx.whoosh(1.0, 0.16);
+}
+
+function heliSvg() {
+  const id = 'hl' + ++uid;
+  return `<svg class="sc-svg" viewBox="0 0 300 110"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a2a2a"/><stop offset=".5" stop-color="#3a1414"/><stop offset="1" stop-color="#1a0808"/></linearGradient></defs>
+    <path d="M20 50 L130 46 L130 62 L24 60 Z" fill="url(#${id})"/><path d="M14 36 L28 36 L34 58 L22 60 Z" fill="url(#${id})"/>
+    <g class="trotor"><path d="M30 40 L30 72 M14 56 L46 56" stroke="#222" stroke-width="2.4"/></g>
+    <path d="M120 40 C130 30 200 26 230 34 C254 40 270 56 270 70 C270 82 256 88 236 88 L140 88 C124 88 116 74 116 60 Z" fill="url(#${id})" stroke="#0a0404" stroke-width="1.6"/>
+    <path d="M220 38 C242 42 258 54 262 66 L224 66 Z" fill="#9ac4e0" opacity=".85" stroke="#0a0404" stroke-width="1.2"/>
+    <path d="M150 50 L196 48 L196 70 L150 70 Z" fill="#2a0e0e" stroke="#0a0404" stroke-width="1"/>
+    <path d="M140 96 L250 96 M160 88 L156 96 M230 88 L234 96" stroke="#222" stroke-width="3"/>
+    <rect x="146" y="20" width="10" height="16" fill="#2a2a2a"/>
+    <g class="rotor"><path d="M10 22 L290 22" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/></g>
+    <circle cx="246" cy="86" r="6" fill="#fff8d0"/><path d="M130 52 L196 52" stroke="#FFB612" stroke-width="3"/></svg>`;
+}
+function heliSearch(fx, m, sfx) {
+  const layer = el(fx, 'scene-layer');
+  el(layer, 'night'); el(layer, 'beam'); el(layer, 'heli', heliSvg());
+  sfx && (() => { for (let i = 0; i < 22; i++) sfx.noise(0.05, 0.08, i * 0.11, 400); })();
+}
+
 const HERD_BIG = [[0.60, 48, 0.00, 1.75, 0], [0.66, 52, 0.24, 1.70, 0], [0.62, 46, 0.42, 1.80, 0], [0.92, 58, 0.08, 1.55, 1], [1.05, 64, 0.32, 1.50, 1], [0.88, 56, 0.54, 1.55, 1], [1.18, 68, 0.64, 1.45, 1]];
 const SOLO = [[1.25, 52, 0.05, 1.9, 1]];
 const TRIO = [[0.75, 50, 0.3, 1.7, 0], [1.2, 58, 0.0, 1.8, 1], [0.85, 64, 0.55, 1.6, 1]];
@@ -1444,9 +1754,9 @@ export const SCENES = {
   HOU: { run: (fx, m) => herdReal(fx, () => longhornSvg(), R_SOLO, '.44s', 'rgba(167,25,48,.85)'), sound: SOUNDS.stampede },
   IND: { run: coltLeap, sound: SOUNDS.gallop },
   // cheerleaders
-  NE: cheer_('NE'), NO: cheer_('NO'), SF: cheer_('SF'), TEN: cheer_('TEN'),
+  NE: { run: cannonFireworks, sound: SOUNDS.arrow }, NO: { run: beadsRain, sound: SOUNDS.cheer }, SF: { run: pickGold, sound: SOUNDS.stampede }, TEN: { run: titanThrow, sound: SOUNDS.roar },
   // fans in the stands
-  GB: fans_('GB'), LV: fans_('LV'), MIN: fans_('MIN'), NYG: fans_('NYG'), PIT: fans_('PIT'), WAS: fans_('WAS'),
+  GB: { run: cheeseRoll, sound: SOUNDS.crowd }, LV: { run: swordClash, sound: SOUNDS.growl }, MIN: { run: longship, sound: SOUNDS.ship }, NYG: { run: bootStomp, sound: SOUNDS.stampede }, PIT: { run: steelPour, sound: SOUNDS.thunder }, WAS: { run: heliSearch, sound: SOUNDS.jet },
   // one of a kind
   MIA: { run: dolphins, sound: SOUNDS.dolphins },
   KC: { run: chiefsArrow, sound: SOUNDS.arrow },
