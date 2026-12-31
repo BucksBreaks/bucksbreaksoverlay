@@ -1068,12 +1068,30 @@ function lionRealSvg() {
   </svg>`;
 }
 
-// Ravens: glossy black raven with a purple-blue sheen, fingered wingtips, shaggy throat and wedge tail.
-function ravenSvg() {
+// Birds in the realistic style: one drawing, a palette per team.
+const RBIRDS = {
+  raven: { wa: '#15111f', wb: '#1d1730', wfa: '#0c0a14', wfb: '#100c1a', sheen: '#3c2f6e', sheenFar: '#2a2248', quill: '#4b3d78', edge: '#05040a',
+    body: ['#3a2d66', '#1a1430', '#0b0912', '#1c2240'], head: null, tail: '#120e1e', beak: 'raven', beakC: ['#1a1530', '#2a2a3a', '#0a0a10'], eye: '#0a0812', glint: '#d8d0ff',
+    rim: '#8a72ff', legs: '#111', fur: ['#4b3d82', '#2b3360'], throat: '#241c3c', glow: 'rgba(150,110,255,.65)' },
+  eagle: { wa: '#3a2614', wb: '#4a3018', wfa: '#24170c', wfb: '#2c1c0e', sheen: '#0d6b74', sheenFar: '#064046', quill: '#8a6a40', edge: '#140c06',
+    body: ['#5a3a1c', '#3e2812', '#2a1a0c', '#3a2a18'], head: ['#ffffff', '#dfe3e6'], tail: '#f4f4f2', beak: 'hook', beakC: ['#ffd23a', '#f0b400', '#c98a00'], eye: '#f2d64a', glint: '#fff',
+    rim: '#A5ACAF', legs: '#e6b422', fur: ['#7a5630', '#5a3c1e'], throat: '#e8eaec', glow: 'rgba(0,76,84,.85)' },
+  falcon: { wa: '#2a2e34', wb: '#3a3f46', wfa: '#1a1d22', wfb: '#22262b', sheen: '#A71930', sheenFar: '#6a1020', quill: '#8a9098', edge: '#0a0b0d',
+    body: ['#3a3f46', '#8a8a86', '#e8e2d4', '#d8d0bc'], head: ['#1a1c20', '#2a2d32'], tail: '#3a3f46', beak: 'hook', beakC: ['#9aa3ad', '#6a737d', '#2a2f35'], eye: '#1a1208', glint: '#fff',
+    rim: '#e0485f', legs: '#ffc72c', fur: ['#5a6068', '#2a2d32'], throat: '#f0ece2', bars: true, malar: true, cere: '#ffc72c', glow: 'rgba(167,25,48,.85)' },
+  cardinal: { wa: '#8a1426', wb: '#a51a30', wfa: '#5a0a18', wfb: '#6e1020', sheen: '#e0485f', sheenFar: '#a02a3e', quill: '#ff8a9a', edge: '#3a0610',
+    body: ['#e02a46', '#c41f3a', '#a51a30', '#8a1426'], head: ['#ea3450', '#c41f3a'], tail: '#8a1426', beak: 'cone', beakC: ['#ffb347', '#f5a623', '#d88a10'], eye: '#111', glint: '#fff',
+    rim: '#ff9a7a', legs: '#7a6a6a', fur: ['#ff5a70', '#8a1426'], throat: '#c41f3a', crest: true, mask: true, glow: 'rgba(255,182,18,.7)' },
+  seahawk: { wa: '#1d2a3a', wb: '#2a3a4e', wfa: '#121c28', wfb: '#18242f', sheen: '#69BE28', sheenFar: '#3a7a18', quill: '#8a9aaa', edge: '#060a10',
+    body: ['#2a3a4e', '#a5b0ba', '#f4f6f8', '#e6eaee'], head: ['#ffffff', '#e6eaee'], tail: '#2a3a4e', beak: 'hook', beakC: ['#3a4652', '#22303c', '#10181e'], eye: '#ffd84a', glint: '#fff',
+    rim: '#A5ACAF', legs: '#c9d2a0', fur: ['#5a6a7a', '#cfd6dc'], throat: '#f4f6f8', stripe: '#002244', glow: 'rgba(105,190,40,.75)' },
+};
+
+function birdRealSvg(p = RBIRDS.raven) {
   const id = 'rv' + ++uid;
-  const primary = (x, y, a, len, w, c) => `<path d="M0 ${-w} C${len * 0.55} ${-w * 1.1} ${len * 0.92} ${-w * 0.5} ${len} 0 C${len * 0.92} ${w * 0.4} ${len * 0.55} ${w} 0 ${w} Z" transform="translate(${x} ${y}) rotate(${a})" fill="${c}" stroke="#05040a" stroke-width=".8"/><path d="M2 0 L${len * 0.9} 0" transform="translate(${x} ${y}) rotate(${a})" stroke="#4b3d78" stroke-width=".7" opacity=".7"/>`;
+  const primary = (x, y, a, len, w, c) => `<path d="M0 ${-w} C${len * 0.55} ${-w * 1.1} ${len * 0.92} ${-w * 0.5} ${len} 0 C${len * 0.92} ${w * 0.4} ${len * 0.55} ${w} 0 ${w} Z" transform="translate(${x} ${y}) rotate(${a})" fill="${c}" stroke="${p.edge}" stroke-width=".8"/><path d="M2 0 L${len * 0.9} 0" transform="translate(${x} ${y}) rotate(${a})" stroke="${p.quill}" stroke-width=".7" opacity=".7"/>`;
   const wing = (far) => {
-    const a = far ? '#0c0a14' : '#15111f', b = far ? '#100c1a' : '#1d1730', sheen = far ? '#2a2248' : '#3c2f6e';
+    const a = far ? p.wfa : p.wa, b = far ? p.wfb : p.wb, sheen = far ? p.sheenFar : p.sheen;
     let hand = '', arm = '';
     for (let i = 0; i < 8; i++) hand += primary(118, 30, 212 + i * 6.5, 76 - i * 2, 8, i % 2 ? a : b);
     for (let i = 0; i < 8; i++) { const t = i / 7; arm += primary(124 + t * 34, 34 + t * 54, 166 - t * 10, 50 - t * 10, 10, i % 2 ? b : a); }
@@ -1084,25 +1102,44 @@ function ravenSvg() {
     arm += furStrokes([[138, 60, 16, 22, 40, 225, 7, sheen, 1, 0.6]]);
     return `<g class="rv-arm ${far ? 'far' : ''}" style="transform-origin:160px 94px">${arm}<g class="rv-hand ${far ? 'far' : ''}" style="transform-origin:118px 36px">${hand}</g></g>`;
   };
+  const head = p.head || [p.body[0], p.body[2]];
+  const beak = p.beak === 'hook'
+    ? `<path d="M226 80 C238 77 250 82 254 92 C256 100 252 104 247 103 C249 98 247 94 243 93 L230 100 Z" fill="url(#${id}b)" stroke="${p.edge}" stroke-width="1"/>${p.cere ? `<path d="M226 80 C230 78 234 79 236 82 L230 90 Z" fill="${p.cere}"/>` : ''}<path d="M230 98 L244 94" stroke="${p.edge}" stroke-width="1"/>`
+    : p.beak === 'cone'
+      ? `<path d="M226 80 C236 82 244 86 250 92 C244 96 236 99 228 100 Z" fill="url(#${id}b)" stroke="${p.edge}" stroke-width="1"/><path d="M228 91 L249 92" stroke="${p.edge}" stroke-width=".9"/>`
+      : `<path d="M226 80 C240 80 256 86 262 94 C252 96 242 98 230 100 Z" fill="url(#${id}b)" stroke="${p.edge}" stroke-width="1"/><path d="M230 100 C240 99 250 97 258 95" stroke="${p.edge}" stroke-width="1.2"/><path d="M226 82 C232 80 238 82 240 86" stroke="#2a2440" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const headPath = 'M182 100 C182 82 196 70 212 72 C222 73 228 78 230 86 L228 102 C216 112 196 112 182 104 Z';
   return `<svg class="sc-svg" viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3a2d66"/><stop offset=".3" stop-color="#1a1430"/><stop offset=".7" stop-color="#0b0912"/><stop offset="1" stop-color="#1c2240"/></linearGradient>
-      <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1530"/><stop offset=".6" stop-color="#2a2a3a"/><stop offset="1" stop-color="#0a0a10"/></linearGradient>
+      <linearGradient id="${id}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${p.body[0]}"/><stop offset=".3" stop-color="${p.body[1]}"/><stop offset=".7" stop-color="${p.body[2]}"/><stop offset="1" stop-color="${p.body[3]}"/></linearGradient>
+      <linearGradient id="${id}h" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="${head[0]}"/><stop offset="1" stop-color="${head[1]}"/></linearGradient>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.beakC[0]}"/><stop offset=".6" stop-color="${p.beakC[1]}"/><stop offset="1" stop-color="${p.beakC[2]}"/></linearGradient>
+      <clipPath id="${id}c"><path d="M88 108 C106 86 150 80 188 88 C208 92 214 108 202 118 C178 130 122 130 88 118 Z"/></clipPath>
+      <clipPath id="${id}hc"><path d="${headPath}"/></clipPath>
     </defs>
     ${wing(true)}
-    ${[[-10, 64], [-4, 70], [2, 72], [8, 70], [14, 64]].map(([a, l]) => primary(96, 108, 180 + a, l, 7, '#120e1e')).join('')}
+    ${[[-10, 64], [-4, 70], [2, 72], [8, 70], [14, 64]].map(([a, l]) => primary(96, 108, 180 + a, l, 7, p.tail)).join('')}
     <path d="M88 108 C106 86 150 80 188 88 C208 92 214 108 202 118 C178 130 122 130 88 118 Z" fill="url(#${id})"/>
-    ${furStrokes([[150, 104, 46, 10, 60, 182, 6, '#4b3d82', 1, 0.5], [150, 116, 40, 6, 30, 178, 5, '#2b3360', 1, 0.5]])}
-    <path d="M196 116 C188 126 180 132 172 134 C178 126 182 120 184 114 Z" fill="#0d0a16"/>
-    ${furStrokes([[190, 120, 10, 8, 26, 115, 7, '#241c3c', 1.3, 0.9]])}
-    <path d="M182 100 C182 82 196 70 212 72 C222 73 228 78 230 86 L228 102 C216 112 196 112 182 104 Z" fill="url(#${id})"/>
-    <path d="M226 80 C240 80 256 86 262 94 C252 96 242 98 230 100 Z" fill="url(#${id}b)" stroke="#05040a" stroke-width="1"/>
-    <path d="M230 100 C240 99 250 97 258 95" stroke="#05040a" stroke-width="1.2"/>
-    <path d="M226 82 C232 80 238 82 240 86" stroke="#2a2440" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <circle cx="216" cy="84" r="2.8" fill="#0a0812"/><circle cx="216.8" cy="83.2" r="1" fill="#d8d0ff"/>
-    <path d="M192 78 C204 70 218 70 228 78" stroke="#8a72ff" stroke-width="2" fill="none" opacity=".75"/>
-    <path d="M100 96 C126 86 160 84 184 88" stroke="#8a72ff" stroke-width="1.8" fill="none" opacity=".6"/>
-    <path d="M150 118 L146 130 L140 134 M154 118 L152 132 L148 136" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <g clip-path="url(#${id}c)">
+      ${furStrokes([[150, 104, 46, 10, 60, 182, 6, p.fur[0], 1, 0.5], [150, 116, 40, 6, 30, 178, 5, p.fur[1], 1, 0.5]])}
+      ${p.bars ? furStrokes([[160, 118, 40, 8, 70, 175, 4, '#3a3a40', 1.3, 0.7]]) : ''}
+    </g>
+    <path d="M196 116 C188 126 180 132 172 134 C178 126 182 120 184 114 Z" fill="${p.throat}"/>
+    ${furStrokes([[190, 120, 10, 8, 26, 115, 7, p.throat, 1.3, 0.9]])}
+    ${p.crest ? `<path d="M196 78 C190 62 192 50 200 44 C202 54 206 62 212 70 Z" fill="${head[0]}"/>${furStrokes([[198, 60, 5, 12, 14, 250, 7, head[1], 1.2, 0.8]])}` : ''}
+    <path d="${headPath}" fill="url(#${id}h)"/>
+    <g clip-path="url(#${id}hc)">
+      ${furStrokes([[204, 92, 22, 16, 50, 160, 5, head[1], 1, 0.6]])}
+      ${p.malar ? `<path d="M214 86 C210 96 210 104 214 110 L222 108 C220 100 220 94 222 88 Z" fill="#14161a"/>${furStrokes([[212, 102, 14, 6, 26, 175, 4, '#3a3a40', 1.2, 0.7]])}` : ''}
+      ${p.stripe ? `<path d="M208 86 C200 88 190 92 182 98 L184 104 C194 98 204 94 214 92 Z" fill="${p.stripe}"/>` : ''}
+      ${p.mask ? `<path d="M212 78 C220 76 228 80 230 86 L229 102 C222 104 216 100 214 94 C212 88 210 82 212 78 Z" fill="#111"/>` : ''}
+    </g>
+    ${beak}
+    <circle cx="216" cy="84" r="2.8" fill="${p.eye}" stroke="#0a0812" stroke-width="1"/><circle cx="216.2" cy="84" r="1.3" fill="#0a0812"/><circle cx="216.9" cy="83.2" r=".8" fill="${p.glint}"/>
+    ${p.beak === 'hook' ? `<path d="M208 80 C213 78 219 79 223 82" stroke="${p.edge}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>` : ''}
+    <path d="M192 78 C204 70 218 70 228 78" stroke="${p.rim}" stroke-width="2" fill="none" opacity=".75"/>
+    <path d="M100 96 C126 86 160 84 184 88" stroke="${p.rim}" stroke-width="1.8" fill="none" opacity=".6"/>
+    <path d="M150 118 L146 130 L140 134 M154 118 L152 132 L148 136" stroke="${p.legs}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
     ${wing(false)}
   </svg>`;
 }
@@ -1146,12 +1183,14 @@ function lionReal(fx, m) {
   trail(layer, 1.35, 50, 0.05, 1.95, true, 7);
 }
 
-function ravenReal(fx, m) {
+function birdReal(fx, m, kind = 'raven') {
+  const p = RBIRDS[kind];
   const layer = el(fx, 'scene-layer');
   for (let i = 0; i < 10; i++) later(i * 110, () => { const w = el(layer, 'rv-wind'); w.style.cssText = `left:${rand(-10, 60)}vw;top:${rand(14, 70)}vh;width:${rand(14, 26)}vw`; });
-  el(layer, 'rv-fly', ravenSvg());
+  const b = el(layer, 'rv-fly', birdRealSvg(p));
+  b.style.filter = `drop-shadow(0 0 1.1vmin ${p.glow}) drop-shadow(0 2.4vmin 1.6vmin rgba(0,0,0,.55))`;
   for (let i = 0; i < 8; i++) later(500 + i * 130, () => {
-    const f = el(layer, 'feather', featherSvg('#15111f', '#4b3d82'));
+    const f = el(layer, 'feather', featherSvg(p.wb, p.quill));
     f.style.cssText = `left:${15 + i * 8 + rand(-3, 3)}vw;top:${rand(30, 48)}vh;--dx:${rand(-8, 8)}vw;--r0:${rand(-60, 60)}deg`;
   });
 }
@@ -1160,13 +1199,14 @@ const HERD_BIG = [[0.60, 48, 0.00, 1.75, 0], [0.66, 52, 0.24, 1.70, 0], [0.62, 4
 const SOLO = [[1.25, 52, 0.05, 1.9, 1]];
 const TRIO = [[0.75, 50, 0.3, 1.7, 0], [1.2, 58, 0.0, 1.8, 1], [0.85, 64, 0.55, 1.6, 1]];
 
+const rbird_ = (kind, sound = 'eagle') => ({ run: (fx, m) => birdReal(fx, m, kind), sound: SOUNDS[sound] });
 const bird_ = (kind, sound = 'eagle') => ({ run: (fx, m) => bird(fx, m, kind), sound: SOUNDS[sound] });
 const cheer_ = (code) => ({ run: (fx, m) => cheerSquad(fx, m, CHEER[code]), sound: SOUNDS.cheer });
 const fans_ = (code) => ({ run: (fx, m) => fansInStands(fx, m, FANS[code]), sound: SOUNDS.crowd });
 
 export const SCENES = {
   // birds flying across
-  PHI: bird_('eagle'), BAL: { run: ravenReal, sound: SOUNDS.caw }, ATL: bird_('falcon'), ARI: bird_('cardinal', 'chirp'), SEA: bird_('seahawk'),
+  PHI: rbird_('eagle'), BAL: rbird_('raven', 'caw'), ATL: rbird_('falcon'), ARI: rbird_('cardinal', 'chirp'), SEA: rbird_('seahawk'),
   // animals running or stampeding
   BUF: { run: stampedeReal, sound: SOUNDS.stampede },
   LAR: { run: (fx, m) => runners(fx, m, ramSvg, HERD_BIG.slice(1)), sound: SOUNDS.stampede },
